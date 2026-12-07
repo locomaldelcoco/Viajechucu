@@ -1,12 +1,11 @@
-const CACHE = 'viajero-v38';
+const CACHE = 'viajero-v39';
+// Built JS/CSS have hashed names, so they are cached at runtime by the fetch handler.
 const SHELL = [
+  '/',
   '/index.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
-  '/app.jsx',
-  '/screens.jsx',
-  '/firebase.js',
 ];
 
 self.addEventListener('install', e => {

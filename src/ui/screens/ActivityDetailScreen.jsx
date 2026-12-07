@@ -82,7 +82,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
     <Phone bg={PAL.bg}>
       {/* Header */}
       <div style={{ background:headerColor, padding:'14px 16px 28px', position:'relative', overflow:'hidden' }}>
-        <div style={{ position:'absolute', right:-30, top:-30, width:120, height:120, borderRadius:'50%', background:'rgba(255,255,255,0.12)' }}/>
+        <div style={{ position:'absolute', right:-30, top:-30, width:120, height:120, borderRadius:'50%', background:'rgba(255,255,255,0.12)', pointerEvents:'none' }}/>
         <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
           <Tap>
             <div onClick={() => navigate('plan')} style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
@@ -90,6 +90,14 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
             </div>
           </Tap>
           <div style={{ flex:1 }}/>
+          {perms.canEditActivity(activity) && (
+            <div
+              onClick={() => navigate('form', { activity: { ...activity, votes: localVotes, rsvp: { ...(activity.rsvp || {}), [currentUser.uid]: rsvp } } })}
+              style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}
+            >
+              <Icon name="edit" size={17} color="#fff"/>
+            </div>
+          )}
           {perms.canDeleteActivity(activity) && (
             <div onClick={() => setConfirmDelete(true)} style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
               <Icon name="trash" size={17} color="#fff"/>

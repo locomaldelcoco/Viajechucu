@@ -96,7 +96,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RF-06.3 | El sistema debe registrar quién propuso cada actividad. | Sistema | ✅ |
 | RF-06.4 | El sistema debe mostrar el detalle de una actividad (proponente, votos, asistencia, notas). | Miembro | ✅ |
 | RF-06.5 | El sistema debe permitir eliminar una actividad a su proponente o a un administrador. | Miembro / Administrador | ✅ |
-| RF-06.6 | El sistema debe permitir modificar cualquier dato de una actividad, incluido el día asignado, a su proponente o a un administrador. | Miembro / Administrador | 🆕 · **Esencial** |
+| RF-06.6 | El sistema debe permitir modificar cualquier dato de una actividad, incluido el día asignado, a su proponente o a un administrador. | Miembro / Administrador | ✅ |
 
 ## RF-07 · Votación y asistencia
 
@@ -156,9 +156,9 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 37 |
+| ✅ Implementado | 38 |
 | 🟡 Parcial | 3 |
-| 🆕 A implementar | 10 |
+| 🆕 A implementar | 9 |
 | ❌ Descartado | 1 |
 | **Total** | **51** |
 

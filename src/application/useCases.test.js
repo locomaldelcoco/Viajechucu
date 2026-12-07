@@ -14,6 +14,7 @@ vi.mock('../data/userRepository', () => ({
 }));
 vi.mock('../data/activityRepository', () => ({
   addActivity: vi.fn(async () => 'new-activity'),
+  updateActivity: vi.fn(),
   toggleVote: vi.fn(),
   updateRsvp: vi.fn(),
   removeActivity: vi.fn(),
@@ -30,6 +31,7 @@ import { proposeActivity } from './proposeActivity';
 import { voteActivity } from './voteActivity';
 import { setAttendance } from './setAttendance';
 import { deleteActivity } from './deleteActivity';
+import { editActivity } from './editActivity';
 import { NotAllowedError } from './guard';
 
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -92,6 +94,7 @@ describe('finished trips are read-only (RN-04)', () => {
     ['vote',      () => voteActivity(finishedTrip, 'a1', 'ana', false),     activityRepo.toggleVote],
     ['rsvp',      () => setAttendance(finishedTrip, 'a1', 'ana', 'going'),  activityRepo.updateRsvp],
     ['delete',    () => deleteActivity(finishedTrip, activity, 'admin'),    activityRepo.removeActivity],
+    ['edit',      () => editActivity(finishedTrip, activity, 'ana', { title: 'Y' }), activityRepo.updateActivity],
     ['dates',     () => setTripDates(finishedTrip, 'admin', daysFromNow(1), daysFromNow(2)), tripRepo.updateTripDates],
     ['expel',     () => removeMember(finishedTrip, 'admin', 'ana'),         tripRepo.removeTripMember],
     ['leave',     () => leaveTrip(finishedTrip, 'ana'),                     tripRepo.removeTripMember],
@@ -125,5 +128,25 @@ describe('on an open trip', () => {
     await expect(removeMember(openTrip, 'ana', 'admin')).rejects.toBeInstanceOf(NotAllowedError);
     const updated = await removeMember(openTrip, admin.uid, 'ana');
     expect(updated.members).not.toHaveProperty('ana');
+  });
+
+  it('lets the proposer edit their activity, keeping votes and proposer', async () => {
+    const mine = { id: 'a1', title: 'Kayak', proposer: { uid: 'ana' }, votes: { admin: true } };
+    const updated = await editActivity(openTrip, mine, 'ana', { title: 'Kayak doble', votes: {}, proposer: { uid: 'x' } });
+    expect(activityRepo.updateActivity).toHaveBeenCalledWith('open', 'a1', { title: 'Kayak doble' });
+    expect(updated).toMatchObject({ title: 'Kayak doble', votes: { admin: true }, proposer: { uid: 'ana' } });
+  });
+
+  it("does not let a member edit someone else's activity, but lets the admin", async () => {
+    const theirs = { id: 'a1', title: 'Kayak', proposer: { uid: 'admin' } };
+    await expect(editActivity(openTrip, theirs, 'ana', { title: 'X' })).rejects.toBeInstanceOf(NotAllowedError);
+    await expect(editActivity(openTrip, { ...theirs, proposer: { uid: 'ana' } }, 'admin', { title: 'X' })).resolves.toMatchObject({ title: 'X' });
+  });
+
+  it('rejects an empty title when editing or proposing', async () => {
+    await expect(editActivity(openTrip, { id: 'a1', title: 'K', proposer: { uid: 'ana' } }, 'ana', { title: ' ' })).rejects.toThrow(/título/);
+    await expect(proposeActivity(openTrip, ana, { title: '' })).rejects.toThrow(/título/);
+    expect(activityRepo.updateActivity).not.toHaveBeenCalled();
+    expect(activityRepo.addActivity).not.toHaveBeenCalled();
   });
 });

@@ -7,15 +7,22 @@ import { Phone } from '../components/Phone';
 import { PlacesInput } from '../components/PlacesInput';
 import { PAL, FONT } from '../theme';
 
-export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null }) => {
-  const [mode, setMode]         = React.useState(null);
+export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invite = null }) => {
+  const [mode, setMode]         = React.useState(invite ? 'join' : null);
   const [loading, setLoading]   = React.useState(false);
-  const [error, setError]       = React.useState(null);
+  const [error, setError]       = React.useState(invite?.message || null);
   const [tripName, setTripName] = React.useState('');
   const [dest, setDest]         = React.useState('');
   const [dateRange, setDateRange] = React.useState({ startDate:'', endDate:'' });
   const [showCal, setShowCal]   = React.useState(false);
-  const [code, setCode]         = React.useState('');
+  const [code, setCode]         = React.useState(invite?.code || '');
+
+  React.useEffect(() => {
+    if (!invite) return;
+    setMode('join');
+    setCode(invite.code);
+    setError(invite.message);
+  }, [invite]);
 
   const firstName = currentUser?.displayName?.split(' ')[0] || 'viajero';
 

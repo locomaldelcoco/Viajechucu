@@ -62,7 +62,7 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-04.1 | El sistema debe permitir unirse a un viaje ingresando su código de invitación. | Viajero | ✅ |
 | RF-04.2 | El sistema debe rechazar códigos inexistentes con un mensaje claro. | Sistema | ✅ |
 | RF-04.3 | El sistema debe mostrar la lista de miembros con su rol. | Miembro | ✅ |
-| RF-04.4 | El sistema debe permitir compartir el código de invitación (copiar o enviar). | Miembro | 🟡 (se puede copiar, no compartir directo) |
+| RF-04.4 | El sistema debe mostrar el código de invitación a todos los miembros y permitir copiarlo o compartir un link para unirse. | Miembro | ✅ |
 | RF-04.5 | El sistema debe permitir a cualquier miembro, administradores incluidos, salir del viaje. | Miembro | 🟡 (hoy el admin no puede salir si hay otros miembros) |
 | RF-04.6 | Si el último miembro sale, el sistema debe eliminar el viaje. | Sistema | ✅ |
 | RF-04.7 | El sistema debe permitir a un administrador expulsar a un miembro. | Administrador | ✅ |
@@ -71,6 +71,7 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-04.10 | El sistema debe permitir a un administrador quitarle el rol a otro administrador. | Administrador | 🆕 |
 | RF-04.11 | Si el último administrador sale, el sistema debe asignar el rol automáticamente (ver RN-06). | Sistema | 🆕 |
 | RF-04.12 | El sistema debe permitir a un administrador regenerar el código de invitación. | Administrador | 🆕 |
+| RF-04.13 | El sistema debe permitir unirse a un viaje abriendo un link de invitación. Si la persona no inició sesión, primero debe autenticarse. | Viajero | ✅ |
 
 ## RF-05 · Permisos del grupo
 
@@ -143,6 +144,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-09 | Regenerar el código de invitación invalida el anterior. |
 | RN-10 | Los montos se expresan en pesos argentinos. |
 | RN-11 | Al crear un viaje o cargar sus fechas, no se pueden elegir fechas anteriores al día actual. Así, un viaje solo llega a *Finalizado* porque pasa el tiempo. |
+| RN-12 | El código y el link de invitación solo los ven los miembros del viaje. Para unirse, por código o por link, siempre hay que iniciar sesión. |
 
 ---
 
@@ -150,11 +152,11 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 34 |
-| 🟡 Parcial | 5 |
+| ✅ Implementado | 36 |
+| 🟡 Parcial | 4 |
 | 🆕 A implementar | 10 |
 | ❌ Descartado | 1 |
-| **Total** | **50** |
+| **Total** | **51** |
 
 ### Decisiones tomadas
 1. **Varios viajes por usuario**, con uno marcado como *actual* y un historial de viajes finalizados (RF-03, RN-01 a RN-04).

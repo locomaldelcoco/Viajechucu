@@ -5,7 +5,7 @@ import { InstallBanner } from '../components/InstallBanner';
 import { Phone } from '../components/Phone';
 import { PAL } from '../theme';
 
-export const LoginScreen = () => {
+export const LoginScreen = ({ invited = false }) => {
   const [loading, setLoading] = React.useState(false);
   const [error, setError]     = React.useState(null);
 
@@ -52,7 +52,14 @@ export const LoginScreen = () => {
 
       {/* Login button */}
       <div style={{ padding: '0 24px 32px', display: 'flex', flexDirection: 'column', gap: 12, flexShrink: 0 }}>
-        <InstallBanner />
+        {invited ? (
+          <div style={{ background: PAL.blueSoft, borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Icon name="users" size={20} color={PAL.blue}/>
+            <div style={{ fontSize: 13, color: PAL.blueDeep, lineHeight: 1.4 }}>
+              <b>Te invitaron a un viaje.</b><br/>Iniciá sesión para unirte.
+            </div>
+          </div>
+        ) : <InstallBanner />}
         {error && <div style={{ fontSize: 12, color: PAL.red, textAlign: 'center', fontWeight: 600 }}>{error}</div>}
         <div onClick={loading ? undefined : handleGoogle} style={{
           background: loading ? PAL.bg : PAL.white,

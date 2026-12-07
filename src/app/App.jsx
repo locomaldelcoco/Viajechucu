@@ -3,6 +3,8 @@ import { onAuthChange } from '../data/auth';
 import { subscribeToActivities } from '../data/activityRepository';
 import { loadMyTrips } from '../application/loadMyTrips';
 import { selectCurrentTrip } from '../application/selectCurrentTrip';
+import { joinTrip } from '../application/joinTrip';
+import { readInviteCode, clearInviteCode } from '../ui/inviteLink';
 import { GlobalStyles } from '../ui/components/GlobalStyles';
 import { LoginScreen } from '../ui/screens/LoginScreen';
 import { NewTripScreen } from '../ui/screens/NewTripScreen';
@@ -24,6 +26,8 @@ export const App = () => {
   const [authUser, setAuthUser]       = React.useState(undefined);
   const [trips, setTrips]             = React.useState([]);
   const [currentTrip, setCurrentTrip] = React.useState(undefined);
+  const [inviteError, setInviteError] = React.useState(null);
+  const pendingInvite = React.useRef(readInviteCode());
 
   const loadTrips = React.useCallback(async uid => {
     try {
@@ -40,7 +44,20 @@ export const App = () => {
   React.useEffect(() => {
     return onAuthChange(async user => {
       if (!user) { setAuthUser(null); setTrips([]); setCurrentTrip(null); return; }
+      setCurrentTrip(undefined);
       setAuthUser(user);
+      // Join before loading trips, so the invited trip is in the list and becomes the current one.
+      const code = pendingInvite.current;
+      if (code) {
+        pendingInvite.current = null;
+        clearInviteCode();
+        try {
+          await joinTrip(code, user);
+        } catch (e) {
+          setInviteError({ code, message: e.message || 'No se pudo unir al viaje.' });
+          setScreen('new-trip');
+        }
+      }
       await loadTrips(user.uid);
     });
   }, [loadTrips]);
@@ -51,6 +68,7 @@ export const App = () => {
   }, []);
 
   const onTripReady = React.useCallback(async () => {
+    setInviteError(null);
     await loadTrips(authUser.uid);
     setScreen('home');
   }, [authUser?.uid, loadTrips]);
@@ -114,14 +132,14 @@ export const App = () => {
   if (!authUser) return (
     <div style={shell}>
       <GlobalStyles />
-      <LoginScreen />
+      <LoginScreen invited={!!pendingInvite.current} />
     </div>
   );
 
   if (!currentTrip) return (
     <div style={shell}>
       <GlobalStyles />
-      <NewTripScreen currentUser={authUser} onTripReady={onTripReady} />
+      <NewTripScreen currentUser={authUser} onTripReady={onTripReady} invite={inviteError} />
     </div>
   );
 
@@ -135,7 +153,8 @@ export const App = () => {
     'activity-detail': <ActivityDetailScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
     map:               <MapScreen navigate={navigate} currentTrip={currentTrip} />,
     trips:             <TripsScreen navigate={navigate} trips={trips} currentTripId={currentTrip.id} onSelectTrip={onSelectTrip} />,
-    'new-trip':        <NewTripScreen currentUser={authUser} onTripReady={onTripReady} onCancel={() => navigate('trips')} />,
+    'new-trip':        <NewTripScreen currentUser={authUser} onTripReady={onTripReady} invite={inviteError}
+                         onCancel={() => { setInviteError(null); navigate('trips'); }} />,
   };
 
   return (

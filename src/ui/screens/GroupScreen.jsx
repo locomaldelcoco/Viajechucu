@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
+import { shareInviteLink } from '../inviteLink';
 import { PAL } from '../theme';
 
 export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, onTripUpdate = () => {} }) => {
@@ -17,6 +18,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
   }));
   const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
   const [copied,   setCopied]   = React.useState(false);
+  const [linkCopied, setLinkCopied] = React.useState(false);
   const [removing, setRemoving] = React.useState(null);
   const [removing2, setRemoving2] = React.useState(false);
 
@@ -37,6 +39,15 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const handleShare = async () => {
+    try {
+      if (await shareInviteLink(currentTrip) === 'copied') {
+        setLinkCopied(true);
+        setTimeout(() => setLinkCopied(false), 2500);
+      }
+    } catch (e) { console.warn('No se pudo compartir:', e); }
+  };
+
   return (
     <Phone bg={PAL.bg}>
       <div style={{ padding:'10px 16px', display:'flex', alignItems:'center', gap:10, background:PAL.white, borderBottom:`1px solid ${PAL.line}`, flexShrink:0 }}>
@@ -54,7 +65,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
         </div>
       </div>
 
-      <div style={{ flex:1, overflow:'hidden', display:'flex', flexDirection:'column', gap:16, padding:'16px 20px' }}>
+      <div style={{ flex:1, overflowY:'auto', display:'flex', flexDirection:'column', gap:16, padding:'16px 20px' }}>
         <div>
           <div style={{ fontSize:11, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.7, marginBottom:10 }}>Integrantes</div>
           <div style={{ background:PAL.white, borderRadius:16, border:`1px solid ${PAL.line}`, overflow:'hidden' }}>
@@ -97,26 +108,32 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
           </div>
         </div>
 
-        {isAdmin && (
-          <div>
+        <div>
             <div style={{ fontSize:11, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.7, marginBottom:10 }}>Invitar al grupo</div>
             <div style={{ background:PAL.white, borderRadius:16, border:`1px solid ${PAL.line}`, padding:'14px 16px' }}>
-              <div style={{ fontSize:12, color:PAL.inkSoft, marginBottom:12 }}>Compartí el código para que alguien se una.</div>
+              <div style={{ fontSize:12, color:PAL.inkSoft, marginBottom:12 }}>Compartí el link o el código. Para unirse, la otra persona tiene que iniciar sesión con Google.</div>
               <div style={{ background:PAL.bg, borderRadius:12, padding:'14px', textAlign:'center', marginBottom:12, border:`1px solid ${PAL.line}` }}>
                 <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:600, marginBottom:4 }}>CÓDIGO DE INVITACIÓN</div>
                 <div style={{ fontSize:32, fontWeight:900, letterSpacing:8, color:PAL.blue, fontFamily:'monospace' }}>
                   {currentTrip?.inviteCode || '------'}
                 </div>
               </div>
-              <Tap>
-                <div onClick={handleCopy} style={{ background: copied ? PAL.green : PAL.blue, color:'#fff', borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'background 0.2s' }}>
-                  <Icon name={copied ? 'check' : 'sparkle'} size={16} color="#fff"/>
-                  {copied ? '¡Código copiado!' : 'Copiar código'}
-                </div>
-              </Tap>
+              <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                <Tap>
+                  <div onClick={handleShare} style={{ background: linkCopied ? PAL.green : PAL.blue, color:'#fff', borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'background 0.2s' }}>
+                    <Icon name={linkCopied ? 'check' : 'users'} size={16} color="#fff"/>
+                    {linkCopied ? '¡Link copiado!' : 'Compartir link'}
+                  </div>
+                </Tap>
+                <Tap>
+                  <div onClick={handleCopy} style={{ background: copied ? PAL.greenSoft : PAL.white, color: copied ? PAL.green : PAL.ink, border:`1px solid ${copied ? PAL.green : PAL.line}`, borderRadius:12, padding:'11px', textAlign:'center', fontWeight:700, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8 }}>
+                    <Icon name={copied ? 'check' : 'sparkle'} size={16} color={copied ? PAL.green : PAL.ink}/>
+                    {copied ? '¡Código copiado!' : 'Copiar código'}
+                  </div>
+                </Tap>
+              </div>
             </div>
-          </div>
-        )}
+        </div>
       </div>
 
       <TabBar active="group" onTab={k => {

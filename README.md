@@ -34,39 +34,49 @@ Organizar un viaje en grupo termina siempre en el mismo caos: mil mensajes de Wh
 ## Stack técnico
 
 ```
-Frontend   →  React 18 (CDN, sin build step) + Babel standalone
+Frontend   →  React 18 + Vite
 Backend    →  Firebase Auth + Firestore
 Mapas      →  Google Maps Embed API
 PWA        →  Service Worker (network-first) + Web App Manifest
-Íconos     →  PNG generados con Python stdlib (sin dependencias externas)
+Deploy     →  Vercel (build automático en cada push)
 ```
-
-**Sin bundler. Sin npm. Sin servidor propio.** Todo corre en el browser directamente desde archivos estáticos.
 
 ---
 
 ## Arquitectura
 
+El código está organizado en capas. Cada capa solo depende de las que están debajo.
+
 ```
-index.html
-├── firebase.js       — inicialización Firebase + todas las funciones de DB
-├── screens.jsx       — todos los componentes React (~2000 líneas)
-│   ├── Screen0_Login
-│   ├── ScreenNewTrip  — crear o unirse
-│   ├── Screen1_Trips  — home con feed y trip card
-│   ├── Screen2_Plan   — plan por días
-│   ├── Screen3_TypePick / Screen4_Form  — flujo de propuesta
-│   ├── Screen7_Profile
-│   ├── Screen8_Group
-│   ├── Screen9_ActivityDetail
-│   └── ScreenMap
-├── app.jsx           — router por estado (useState)
-└── sw.js             — service worker con caché network-first
+src/
+├── domain/        Reglas de negocio puras (sin React ni Firebase)
+├── data/          Acceso a Firestore: auth y repositorios por entidad
+├── ui/
+│   ├── components/  Piezas visuales reutilizables (Icon, Avatar, TabBar…)
+│   ├── screens/     Una pantalla por archivo
+│   ├── theme.js     Paleta y tipografía
+│   └── format.js    Formato de fechas para mostrar
+├── app/App.jsx    Router y estado global de la sesión
+└── main.jsx       Punto de entrada
+
+public/            Manifest, service worker e íconos
+docs/              Requerimientos y documentación de diseño
+design/            Prototipos de diseño (no forman parte de la app)
+```
+
+## Desarrollo local
+
+Requiere Node.js 18 o superior.
+
+```bash
+npm install
+npm run dev      # servidor local con recarga automática
+npm run build    # genera dist/ para producción
 ```
 
 ### Decisiones técnicas destacadas
 
-- **Router por string**: `useState('home')` en lugar de React Router — cero dependencias, navegación limpia con `navParams`.
+- **Router por string**: `useState('home')` en lugar de React Router — navegación simple con `navParams`.
 - **Sin `orderBy` en Firestore**: evita índices compuestos. El sorting se hace client-side.
 - **Votos como mapa**: `votes: { [uid]: true }` — cada usuario escribe su propia clave, sin race conditions ni transacciones.
 - **Actualizaciones optimistas**: votos y RSVP actualizan el estado local primero y hacen rollback si Firestore falla.

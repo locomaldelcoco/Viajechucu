@@ -1,12 +1,11 @@
-const CACHE = 'viajero-v38';
+const CACHE = 'viajero-v40';
+// Built JS/CSS have hashed names, so they are cached at runtime by the fetch handler.
 const SHELL = [
+  '/',
   '/index.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
-  '/app.jsx',
-  '/screens.jsx',
-  '/firebase.js',
 ];
 
 self.addEventListener('install', e => {
@@ -25,13 +24,17 @@ self.addEventListener('activate', e => {
 
 // Network-first: siempre intenta la red, cae al cache solo si no hay conexión
 self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request).then(cached => cached || Response.error()))
   );
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tripStatus, pickCurrentTrip, groupTripsByStatus, isAdmin, memberCount } from './trip';
+import { tripStatus, pickCurrentTrip, groupTripsByStatus, isAdmin, memberCount, nextAdminAfterLeave } from './trip';
 import { getTripDays, validateTripDates } from './tripDates';
 
 const today = new Date(2027, 0, 12); // 12 ene 2027
@@ -96,6 +96,38 @@ describe('roles', () => {
     expect(memberCount(null)).toBe(0);
   });
 
+});
+
+describe('nextAdminAfterLeave (RN-06)', () => {
+  const day = d => new Date(2027, 0, d);
+
+  it('needs no hand-over when a regular member leaves', () => {
+    const t = { members: { admin: { role: 'admin' }, ana: { role: 'member' } } };
+    expect(nextAdminAfterLeave(t, 'ana')).toBeNull();
+  });
+
+  it('needs no hand-over when another admin remains', () => {
+    const t = { members: { admin: { role: 'admin' }, co: { role: 'admin' }, ana: { role: 'member' } } };
+    expect(nextAdminAfterLeave(t, 'admin')).toBeNull();
+  });
+
+  it('needs no hand-over when nobody remains', () => {
+    expect(nextAdminAfterLeave({ members: { admin: { role: 'admin' } } }, 'admin')).toBeNull();
+  });
+
+  it('picks the member who joined first', () => {
+    const t = { members: {
+      admin: { role: 'admin',  joinedAt: day(1) },
+      leo:   { role: 'member', joinedAt: day(5) },
+      ana:   { role: 'member', joinedAt: day(3) },
+    } };
+    expect(nextAdminAfterLeave(t, 'admin')).toBe('ana');
+  });
+
+  it('puts members without a join date last', () => {
+    const t = { members: { admin: { role: 'admin' }, aaa: { role: 'member' }, zoe: { role: 'member', joinedAt: day(9) } } };
+    expect(nextAdminAfterLeave(t, 'admin')).toBe('zoe');
+  });
 });
 
 describe('validateTripDates (RN-11)', () => {

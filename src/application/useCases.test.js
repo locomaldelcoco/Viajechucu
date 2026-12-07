@@ -6,6 +6,7 @@ vi.mock('../data/tripRepository', () => ({
   addMember: vi.fn(),
   updateTripDates: vi.fn(),
   removeTripMember: vi.fn(),
+  setMemberRole: vi.fn(),
   deleteTrip: vi.fn(),
 }));
 vi.mock('../data/userRepository', () => ({
@@ -32,6 +33,7 @@ import { voteActivity } from './voteActivity';
 import { setAttendance } from './setAttendance';
 import { deleteActivity } from './deleteActivity';
 import { editActivity } from './editActivity';
+import { makeAdmin } from './makeAdmin';
 import { NotAllowedError } from './guard';
 
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -98,6 +100,7 @@ describe('finished trips are read-only (RN-04)', () => {
     ['dates',     () => setTripDates(finishedTrip, 'admin', daysFromNow(1), daysFromNow(2)), tripRepo.updateTripDates],
     ['expel',     () => removeMember(finishedTrip, 'admin', 'ana'),         tripRepo.removeTripMember],
     ['leave',     () => leaveTrip(finishedTrip, 'ana'),                     tripRepo.removeTripMember],
+    ['make admin', () => makeAdmin(finishedTrip, 'admin', 'ana'),            tripRepo.setMemberRole],
   ])('blocks %s', async (_, action, write) => {
     await expect(action()).rejects.toBeInstanceOf(NotAllowedError);
     expect(write).not.toHaveBeenCalled();
@@ -148,5 +151,27 @@ describe('on an open trip', () => {
     await expect(proposeActivity(openTrip, ana, { title: '' })).rejects.toThrow(/título/);
     expect(activityRepo.updateActivity).not.toHaveBeenCalled();
     expect(activityRepo.addActivity).not.toHaveBeenCalled();
+  });
+
+  it('lets the admin leave and hands the role to the longest-standing member', async () => {
+    const trip = { ...openTrip, members: {
+      admin: { role: 'admin',  joinedAt: new Date(2026, 0, 1) },
+      leo:   { role: 'member', joinedAt: new Date(2026, 0, 9) },
+      ana:   { role: 'member', joinedAt: new Date(2026, 0, 3) },
+    } };
+    await leaveTrip(trip, 'admin');
+    expect(tripRepo.removeTripMember).toHaveBeenCalledWith('open', 'admin', 'ana');
+  });
+
+  it('does not promote anyone when a regular member leaves', async () => {
+    await leaveTrip(openTrip, 'ana');
+    expect(tripRepo.removeTripMember).toHaveBeenCalledWith('open', 'ana', null);
+  });
+
+  it('lets an admin make a member admin, but not a member', async () => {
+    await expect(makeAdmin(openTrip, 'ana', 'ana')).rejects.toBeInstanceOf(NotAllowedError);
+    const updated = await makeAdmin(openTrip, 'admin', 'ana');
+    expect(tripRepo.setMemberRole).toHaveBeenCalledWith('open', 'ana', 'admin');
+    expect(updated.members.ana.role).toBe('admin');
   });
 });

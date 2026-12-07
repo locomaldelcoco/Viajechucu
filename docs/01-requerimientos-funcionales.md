@@ -67,13 +67,13 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-04.2 | El sistema debe rechazar códigos inexistentes con un mensaje claro. | Sistema | ✅ |
 | RF-04.3 | El sistema debe mostrar la lista de miembros con su rol. | Miembro | ✅ |
 | RF-04.4 | El sistema debe mostrar el código de invitación a todos los miembros y permitir copiarlo o compartir un link para unirse. | Miembro | ✅ |
-| RF-04.5 | El sistema debe permitir a cualquier miembro, administradores incluidos, salir del viaje. | Miembro | 🟡 (hoy el admin no puede salir si hay otros miembros) · **Esencial** |
+| RF-04.5 | El sistema debe permitir a cualquier miembro, administradores incluidos, salir del viaje. | Miembro | ✅ |
 | RF-04.6 | Si el último miembro sale, el sistema debe eliminar el viaje. | Sistema | ✅ |
 | RF-04.7 | El sistema debe permitir a un administrador expulsar a un miembro. | Administrador | ✅ |
-| RF-04.8 | El sistema debe permitir que un viaje tenga más de un administrador. | Sistema | 🆕 · **Esencial** |
-| RF-04.9 | El sistema debe permitir a un administrador nombrar administrador a otro miembro. | Administrador | 🆕 · **Esencial** |
+| RF-04.8 | El sistema debe permitir que un viaje tenga más de un administrador. | Sistema | ✅ |
+| RF-04.9 | El sistema debe permitir a un administrador nombrar administrador a otro miembro. | Administrador | ✅ |
 | RF-04.10 | El sistema debe permitir a un administrador quitarle el rol a otro administrador. | Administrador | 🆕 · Importante |
-| RF-04.11 | Si el último administrador sale, el sistema debe asignar el rol automáticamente (ver RN-06). | Sistema | 🆕 · **Esencial** |
+| RF-04.11 | Si el último administrador sale, el sistema debe asignar el rol automáticamente (ver RN-06). | Sistema | ✅ |
 | RF-04.12 | El sistema debe permitir a un administrador regenerar el código de invitación. | Administrador | 🆕 · Importante |
 | RF-04.13 | El sistema debe permitir unirse a un viaje abriendo un link de invitación. Si la persona no inició sesión, primero debe autenticarse. | Viajero | ✅ |
 
@@ -156,9 +156,9 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 38 |
-| 🟡 Parcial | 3 |
-| 🆕 A implementar | 9 |
+| ✅ Implementado | 42 |
+| 🟡 Parcial | 2 |
+| 🆕 A implementar | 6 |
 | ❌ Descartado | 1 |
 | **Total** | **51** |
 

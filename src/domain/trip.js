@@ -32,6 +32,17 @@ export function isFinished(trip, today = new Date()) {
   return tripStatus(trip, today) === TRIP_STATUS.FINISHED;
 }
 
+// RN-05 / RN-06: when the last admin leaves, the longest-standing remaining member becomes admin.
+// Returns that member's uid, or null when no hand-over is needed.
+export function nextAdminAfterLeave(trip, leavingUid) {
+  const remaining = Object.entries(trip?.members || {}).filter(([uid]) => uid !== leavingUid);
+  if (!remaining.length) return null;
+  if (remaining.some(([, m]) => m.role === 'admin')) return null;
+  const joined = m => m.joinedAt?.getTime() ?? Infinity;
+  remaining.sort(([ua, a], [ub, b]) => (joined(a) - joined(b)) || ua.localeCompare(ub));
+  return remaining[0][0];
+}
+
 const startTime   = trip => tripRange(trip.startDate, trip.endDate)?.start.getTime() ?? Infinity;
 const endTime     = trip => tripRange(trip.startDate, trip.endDate)?.end.getTime() ?? -Infinity;
 const createdTime = trip => trip.createdAt?.getTime() ?? 0;

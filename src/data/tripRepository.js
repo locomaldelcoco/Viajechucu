@@ -2,9 +2,14 @@ import { FB_DB, FieldValue } from './firebase';
 
 const trips = () => FB_DB.collection('trips');
 
+const toDate = ts => ts?.toDate?.() ?? null;
+
 function toTrip(doc) {
   const data = doc.data();
-  return { id: doc.id, ...data, createdAt: data.createdAt?.toDate?.() ?? null };
+  const members = Object.fromEntries(
+    Object.entries(data.members || {}).map(([uid, m]) => [uid, { ...m, joinedAt: toDate(m.joinedAt) }]),
+  );
+  return { id: doc.id, ...data, members, createdAt: toDate(data.createdAt) };
 }
 
 function generateInviteCode() {
@@ -65,11 +70,17 @@ export async function updateTripDates(tripId, startDate, endDate) {
   await trips().doc(tripId).update({ startDate, endDate });
 }
 
-export async function removeTripMember(tripId, memberId) {
+// Promoting the new admin in the same update keeps the trip from ever being left without one.
+export async function removeTripMember(tripId, memberId, newAdminId = null) {
   await trips().doc(tripId).update({
     memberIds:               FieldValue.arrayRemove(memberId),
     [`members.${memberId}`]: FieldValue.delete(),
+    ...(newAdminId && { [`members.${newAdminId}.role`]: 'admin' }),
   });
+}
+
+export async function setMemberRole(tripId, memberId, role) {
+  await trips().doc(tripId).update({ [`members.${memberId}.role`]: role });
 }
 
 export async function deleteTrip(tripId) {

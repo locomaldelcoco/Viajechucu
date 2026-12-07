@@ -1,5 +1,8 @@
 import React from 'react';
-import { removeActivity, toggleVote, updateRsvp } from '../../data/activityRepository';
+import { isAdmin as isTripAdmin, memberCount as countMembers } from '../../domain/trip';
+import { voteActivity } from '../../application/voteActivity';
+import { setAttendance } from '../../application/setAttendance';
+import { deleteActivity } from '../../application/deleteActivity';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
@@ -13,10 +16,10 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const [deleting, setDeleting]       = React.useState(false);
 
-  const isAdmin   = currentTrip?.members?.[currentUser?.uid]?.role === 'admin';
+  const isAdmin   = isTripAdmin(currentTrip, currentUser?.uid);
   const myVote    = !!(localVotes[currentUser?.uid]);
   const voteCount = Object.keys(localVotes).length;
-  const memberCount = Object.keys(currentTrip?.members || {}).length;
+  const memberCount = countMembers(currentTrip);
 
   const propObj = {
     name:     activity.proposer?.name    || 'Alguien',
@@ -39,7 +42,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
     const next = { ...localVotes };
     if (myVote) delete next[currentUser.uid]; else next[currentUser.uid] = true;
     setLocalVotes(next);
-    try { await toggleVote(currentTrip.id, activity.id, currentUser.uid, myVote); }
+    try { await voteActivity(currentTrip, activity.id, currentUser.uid, myVote); }
     catch(e) { console.error('Vote error:', e); setLocalVotes(localVotes); }
   };
 
@@ -47,14 +50,14 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
     const prev = rsvp;
     const next = rsvp === status ? null : status;
     setRsvp(next);
-    try { await updateRsvp(currentTrip.id, activity.id, currentUser.uid, next); }
+    try { await setAttendance(currentTrip, activity.id, currentUser.uid, next); }
     catch(e) { console.error('RSVP error:', e); setRsvp(prev); }
   };
 
   const handleDelete = async () => {
     if (!currentTrip?.id) return;
     setDeleting(true);
-    try { await removeActivity(currentTrip.id, activity.id); navigate('plan'); }
+    try { await deleteActivity(currentTrip, activity, currentUser.uid); navigate('plan'); }
     catch(e) { console.error('Delete error:', e); setDeleting(false); setConfirmDelete(false); }
   };
 

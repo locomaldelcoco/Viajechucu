@@ -1,5 +1,5 @@
 import React from 'react';
-import { addActivity } from '../../data/activityRepository';
+import { proposeActivity } from '../../application/proposeActivity';
 import { getTripDays } from '../../domain/tripDates';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
@@ -26,7 +26,7 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
     if (!currentTrip?.id || !currentUser?.uid) return;
     setSaving(true); setErr('');
     try {
-      await addActivity(currentTrip.id, {
+      await proposeActivity(currentTrip, currentUser, {
         title: title.trim(),
         place: place.trim(),
         day: day || tripDays[0] || '',
@@ -35,12 +35,10 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
         color: actColor,
         cost: cost.trim(),
         notes: notes.trim(),
-        proposer: { uid: currentUser.uid, name: currentUser.displayName || 'Viajero', photoURL: currentUser.photoURL || null },
-        votes: {},
       });
       navigate('plan');
     } catch(e) {
-      setErr('Error al guardar. Intentá de nuevo.');
+      setErr(e.message || 'Error al guardar. Intentá de nuevo.');
       setSaving(false);
     }
   };

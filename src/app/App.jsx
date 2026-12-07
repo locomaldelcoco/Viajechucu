@@ -1,7 +1,10 @@
 import React from 'react';
 import { onAuthChange } from '../data/auth';
-import { getUserTrip, getTrip } from '../data/tripRepository';
 import { subscribeToActivities } from '../data/activityRepository';
+import { loadMyTrips } from '../application/loadMyTrips';
+import { selectCurrentTrip } from '../application/selectCurrentTrip';
+import { joinTrip } from '../application/joinTrip';
+import { readInviteCode, clearInviteCode } from '../ui/inviteLink';
 import { GlobalStyles } from '../ui/components/GlobalStyles';
 import { LoginScreen } from '../ui/screens/LoginScreen';
 import { NewTripScreen } from '../ui/screens/NewTripScreen';
@@ -13,6 +16,7 @@ import { ProfileScreen } from '../ui/screens/ProfileScreen';
 import { GroupScreen } from '../ui/screens/GroupScreen';
 import { ActivityDetailScreen } from '../ui/screens/ActivityDetailScreen';
 import { MapScreen } from '../ui/screens/MapScreen';
+import { TripsScreen } from '../ui/screens/TripsScreen';
 
 const shell = { minHeight:'100dvh', background:'#1b2030', display:'flex', alignItems:'center', justifyContent:'center' };
 
@@ -20,39 +24,70 @@ export const App = () => {
   const [screen, setScreen]           = React.useState('home');
   const [navParams, setNavParams]     = React.useState({});
   const [authUser, setAuthUser]       = React.useState(undefined);
+  const [trips, setTrips]             = React.useState([]);
   const [currentTrip, setCurrentTrip] = React.useState(undefined);
+  const [inviteError, setInviteError] = React.useState(null);
+  const pendingInvite = React.useRef(readInviteCode());
+
+  const loadTrips = React.useCallback(async uid => {
+    try {
+      const result = await loadMyTrips(uid);
+      setTrips(result.trips);
+      setCurrentTrip(result.currentTrip);
+    } catch(e) {
+      console.error('Error cargando viajes:', e);
+      setTrips([]);
+      setCurrentTrip(null);
+    }
+  }, []);
 
   React.useEffect(() => {
     return onAuthChange(async user => {
-      if (!user) { setAuthUser(null); setCurrentTrip(null); return; }
+      if (!user) { setAuthUser(null); setTrips([]); setCurrentTrip(null); return; }
+      setCurrentTrip(undefined);
       setAuthUser(user);
-      try {
-        setCurrentTrip(await getUserTrip(user.uid));
-      } catch(e) {
-        console.error('Error cargando viaje:', e);
-        setCurrentTrip(null);
+      // Join before loading trips, so the invited trip is in the list and becomes the current one.
+      const code = pendingInvite.current;
+      if (code) {
+        pendingInvite.current = null;
+        clearInviteCode();
+        try {
+          await joinTrip(code, user);
+        } catch (e) {
+          setInviteError({ code, message: e.message || 'No se pudo unir al viaje.' });
+          setScreen('new-trip');
+        }
       }
+      await loadTrips(user.uid);
     });
-  }, []);
+  }, [loadTrips]);
 
   const navigate = React.useCallback((s, params = {}) => {
     setNavParams(params);
     setScreen(s);
   }, []);
 
-  const onTripReady = React.useCallback(async (tripId) => {
-    setCurrentTrip(await getTrip(tripId));
+  const onTripReady = React.useCallback(async () => {
+    setInviteError(null);
+    await loadTrips(authUser.uid);
     setScreen('home');
-  }, []);
+  }, [authUser?.uid, loadTrips]);
+
+  const onSelectTrip = React.useCallback(async tripId => {
+    await selectCurrentTrip(authUser.uid, tripId);
+    setCurrentTrip(trips.find(t => t.id === tripId));
+    setScreen('home');
+  }, [authUser?.uid, trips]);
 
   const onTripUpdate = React.useCallback(updatedTrip => {
     setCurrentTrip(updatedTrip);
+    setTrips(ts => ts.map(t => t.id === updatedTrip.id ? updatedTrip : t));
   }, []);
 
-  const onLeaveTrip = React.useCallback(() => {
-    setCurrentTrip(null);
+  const onLeaveTrip = React.useCallback(async () => {
+    await loadTrips(authUser.uid);
     setScreen('home');
-  }, []);
+  }, [authUser?.uid, loadTrips]);
 
   React.useEffect(() => {
     if (!authUser || !currentTrip?.id) return;
@@ -97,19 +132,19 @@ export const App = () => {
   if (!authUser) return (
     <div style={shell}>
       <GlobalStyles />
-      <LoginScreen />
+      <LoginScreen invited={!!pendingInvite.current} />
     </div>
   );
 
   if (!currentTrip) return (
     <div style={shell}>
       <GlobalStyles />
-      <NewTripScreen currentUser={authUser} onTripReady={onTripReady} />
+      <NewTripScreen currentUser={authUser} onTripReady={onTripReady} invite={inviteError} />
     </div>
   );
 
   const views = {
-    home:              <HomeScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} />,
+    home:              <HomeScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} trips={trips} onSelectTrip={onSelectTrip} />,
     plan:              <PlanScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'type-pick':       <ActivityTypeScreen navigate={navigate} currentTrip={currentTrip} />,
     form:              <ActivityFormScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
@@ -117,6 +152,9 @@ export const App = () => {
     group:             <GroupScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onTripUpdate={onTripUpdate} />,
     'activity-detail': <ActivityDetailScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
     map:               <MapScreen navigate={navigate} currentTrip={currentTrip} />,
+    trips:             <TripsScreen navigate={navigate} trips={trips} currentTripId={currentTrip.id} onSelectTrip={onSelectTrip} />,
+    'new-trip':        <NewTripScreen currentUser={authUser} onTripReady={onTripReady} invite={inviteError}
+                         onCancel={() => { setInviteError(null); navigate('trips'); }} />,
   };
 
   return (

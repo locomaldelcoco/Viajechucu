@@ -1,5 +1,9 @@
 const _MONTH_IDX = {ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
 
+const DEFAULT_TRIP_LENGTH_DAYS = 7;
+const MAX_TRIP_DAYS = 30;
+
+// Trip dates are stored as "10 ene 2027".
 export function parseTripDate(str) {
   if (!str) return null;
   const p = str.toLowerCase().split(' ');
@@ -11,12 +15,37 @@ export function isoDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
+export function startOfDay(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+// Returns null when the trip has no start date. A missing end date means a one-week trip.
+export function tripRange(startDate, endDate) {
+  const start = parseTripDate(startDate);
+  if (!start) return null;
+  const end = parseTripDate(endDate)
+    || new Date(start.getFullYear(), start.getMonth(), start.getDate() + DEFAULT_TRIP_LENGTH_DAYS - 1);
+  return { start, end };
+}
+
+// RN-11: dates are optional, but chosen dates cannot be in the past. Returns an error message or null.
+export function validateTripDates(startDate, endDate, today = new Date()) {
+  if (!startDate && !endDate) return null;
+  const valid = d => d && !isNaN(d);
+  const start = parseTripDate(startDate);
+  const end   = parseTripDate(endDate);
+  if (!valid(start)) return 'Elegí la fecha de salida.';
+  if (endDate && !valid(end)) return 'La fecha de regreso no es válida.';
+  if (start < startOfDay(today)) return 'La fecha de salida no puede ser anterior a hoy.';
+  if (end && end < start) return 'La fecha de regreso no puede ser anterior a la de salida.';
+  return null;
+}
+
 export function getTripDays(startDate, endDate) {
-  const s = parseTripDate(startDate);
-  if (!s) return [];
-  const e = parseTripDate(endDate) || new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+  const range = tripRange(startDate, endDate);
+  if (!range) return [];
   const days = [];
-  const cur = new Date(s);
-  while (cur <= e && days.length < 30) { days.push(isoDate(new Date(cur))); cur.setDate(cur.getDate()+1); }
+  const cur = new Date(range.start);
+  while (cur <= range.end && days.length < MAX_TRIP_DAYS) { days.push(isoDate(new Date(cur))); cur.setDate(cur.getDate()+1); }
   return days;
 }

@@ -1,6 +1,9 @@
 import React from 'react';
-import { getActivities, removeActivity, toggleVote } from '../../data/activityRepository';
-import { updateTripDates } from '../../data/tripRepository';
+import { isAdmin as isTripAdmin } from '../../domain/trip';
+import { getActivities } from '../../data/activityRepository';
+import { voteActivity } from '../../application/voteActivity';
+import { deleteActivity } from '../../application/deleteActivity';
+import { setTripDates } from '../../application/setTripDates';
 import { getTripDays } from '../../domain/tripDates';
 import { Avatar, AvatarStack } from '../components/Avatar';
 import { DateRangePicker } from '../components/DateRangePicker';
@@ -19,8 +22,9 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
   const [editingDates, setEditingDates] = React.useState(false);
   const [dateRange, setDateRange]   = React.useState({ startDate: currentTrip?.startDate || '', endDate: currentTrip?.endDate || '' });
   const [savingDates, setSavingDates] = React.useState(false);
+  const [datesError, setDatesError]   = React.useState(null);
 
-  const isAdmin = currentTrip?.members?.[currentUser?.uid]?.role === 'admin';
+  const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
   const tripPeople = Object.values(currentTrip?.members || {}).map((m, i) => ({
     name: m.name, photoURL: m.photoURL || null,
     initial: m.name.charAt(0).toUpperCase(),
@@ -49,24 +53,33 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
       if (hasVoted) delete votes[currentUser.uid]; else votes[currentUser.uid] = true;
       return { ...a, votes };
     }));
-    try { await toggleVote(currentTrip.id, act.id, currentUser.uid, hasVoted); }
-    catch(err) { console.error('Vote error:', err); }
+    try { await voteActivity(currentTrip, act.id, currentUser.uid, hasVoted); }
+    catch(err) {
+      console.error('Vote error:', err);
+      setActivities(prev => prev.map(a => a.id === act.id ? act : a));
+    }
   };
 
   const handleDelete = async (id) => {
+    const activity = activities.find(a => a.id === id);
     setActivities(prev => prev.filter(a => a.id !== id));
     setDeleting(null);
-    try { await removeActivity(currentTrip.id, id); }
-    catch(err) { console.error('Delete error:', err); }
+    try { await deleteActivity(currentTrip, activity, currentUser.uid); }
+    catch(err) {
+      console.error('Delete error:', err);
+      setActivities(prev => [...prev, activity]);
+    }
   };
 
   const handleSaveDates = async () => {
     if (!dateRange.startDate || !dateRange.endDate) return;
     setSavingDates(true);
+    setDatesError(null);
     try {
-      await updateTripDates(currentTrip.id, dateRange.startDate, dateRange.endDate);
-      onTripUpdate({ ...currentTrip, startDate: dateRange.startDate, endDate: dateRange.endDate });
+      onTripUpdate(await setTripDates(currentTrip, currentUser.uid, dateRange.startDate, dateRange.endDate));
       setEditingDates(false);
+    } catch(err) {
+      setDatesError(err.message || 'No se pudieron guardar las fechas.');
     } finally { setSavingDates(false); }
   };
 
@@ -120,6 +133,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
             endDate={dateRange.endDate}
             onChange={dr => setDateRange(dr)}
           />
+          {datesError && <div style={{ fontSize:12, color:PAL.red, fontWeight:600, marginTop:10, textAlign:'center' }}>{datesError}</div>}
           <div style={{ display:'flex', gap:8, marginTop:10 }}>
             <div onClick={savingDates || !dateRange.startDate || !dateRange.endDate ? undefined : handleSaveDates}
               style={{ flex:1, background: (!dateRange.startDate || !dateRange.endDate || savingDates) ? PAL.line : PAL.blue, color:'#fff', borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor: (!dateRange.startDate || !dateRange.endDate || savingDates) ? 'default' : 'pointer' }}>

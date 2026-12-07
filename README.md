@@ -51,6 +51,7 @@ El código está organizado en capas. Cada capa solo depende de las que están d
 src/
 ├── domain/        Reglas de negocio puras (sin React ni Firebase)
 ├── data/          Acceso a Firestore: auth y repositorios por entidad
+├── application/   Casos de uso: combinan reglas del dominio y repositorios
 ├── ui/
 │   ├── components/  Piezas visuales reutilizables (Icon, Avatar, TabBar…)
 │   ├── screens/     Una pantalla por archivo
@@ -72,6 +73,7 @@ Requiere Node.js 18 o superior.
 npm install
 npm run dev      # servidor local con recarga automática
 npm run build    # genera dist/ para producción
+npm test         # tests de las reglas de negocio
 ```
 
 ### Decisiones técnicas destacadas

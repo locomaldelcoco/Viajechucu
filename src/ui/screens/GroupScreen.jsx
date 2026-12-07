@@ -1,4 +1,5 @@
 import React from 'react';
+import { isAdmin as isTripAdmin } from '../../domain/trip';
 import { removeTripMember } from '../../data/tripRepository';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
@@ -14,7 +15,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
     initial: m.name.charAt(0).toUpperCase(), color: COLORS[i % COLORS.length],
     role: m.role, me: uid === currentUser?.uid,
   }));
-  const isAdmin = currentTrip?.members?.[currentUser?.uid]?.role === 'admin';
+  const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
   const [copied,   setCopied]   = React.useState(false);
   const [removing, setRemoving] = React.useState(null);
   const [removing2, setRemoving2] = React.useState(false);

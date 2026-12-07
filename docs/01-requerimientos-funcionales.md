@@ -47,12 +47,12 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 
 | ID | Requerimiento | Actor | Estado |
 |---|---|---|---|
-| RF-03.1 | El sistema debe permitir que un viajero pertenezca a varios viajes a la vez. | Viajero | 🆕 |
-| RF-03.2 | El sistema debe mostrar la lista de viajes del viajero, agrupados por estado (ver RN-02). | Viajero | 🆕 |
-| RF-03.3 | El sistema debe permitir marcar un viaje como **actual**; es el que se abre al entrar a la app. | Viajero | 🆕 |
-| RF-03.4 | Si el viajero no eligió un viaje actual, el sistema debe elegirlo automáticamente (ver RN-03). | Sistema | 🆕 |
-| RF-03.5 | El sistema debe calcular el estado de cada viaje a partir de sus fechas (ver RN-02). | Sistema | 🆕 |
-| RF-03.6 | El sistema debe permitir consultar los viajes finalizados (historial) con su plan, actividades y miembros. | Viajero | 🆕 |
+| RF-03.1 | El sistema debe permitir que un viajero pertenezca a varios viajes a la vez. | Viajero | ✅ |
+| RF-03.2 | El sistema debe mostrar la lista de viajes del viajero, agrupados por estado (ver RN-02). | Viajero | ✅ |
+| RF-03.3 | El sistema debe permitir marcar un viaje como **actual**; es el que se abre al entrar a la app. | Viajero | ✅ |
+| RF-03.4 | Si el viajero no eligió un viaje actual, el sistema debe elegirlo automáticamente (ver RN-03). | Sistema | ✅ |
+| RF-03.5 | El sistema debe calcular el estado de cada viaje a partir de sus fechas (ver RN-02). | Sistema | ✅ |
+| RF-03.6 | El sistema debe permitir consultar los viajes finalizados (historial) con su plan, actividades y miembros. | Viajero | ✅ |
 
 ## RF-04 · Miembros y roles
 
@@ -134,7 +134,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-01 | Un viajero tiene **como máximo un** viaje actual. Marcar otro reemplaza al anterior. |
 | RN-02 | El estado de un viaje se calcula por fechas: **Planificado** (sin fechas o antes del inicio), **En curso** (entre inicio y fin, ambos incluidos) y **Finalizado** (después del fin). |
 | RN-03 | Si el viajero no eligió un viaje actual, se toma el viaje *En curso*. Si no hay, el *Planificado* que empieza antes. Si tampoco hay, el último creado. |
-| RN-04 | Un viaje *Finalizado* forma parte del historial y es de **solo lectura**: no se proponen, editan ni votan actividades. Para reabrirlo, un administrador puede modificar sus fechas. |
+| RN-04 | Un viaje *Finalizado* forma parte del historial y es de **solo lectura**: no se proponen, editan ni votan actividades. Para reabrirlo, un administrador puede modificar sus fechas. *(Pendiente: hoy el historial se puede consultar, pero todavía no se bloquea la edición.)* |
 | RN-05 | Mientras un viaje tenga miembros, debe tener **al menos un** administrador. No se le puede quitar el rol al único administrador. |
 | RN-06 | Si sale el último administrador, pasa a serlo el miembro con más antigüedad en el viaje. |
 | RN-07 | Permisos por defecto de un viaje nuevo: editar información → *solo administradores*; proponer actividades → *todos*; aprobación de miembros → *desactivada*. |
@@ -148,9 +148,9 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 29 |
+| ✅ Implementado | 35 |
 | 🟡 Parcial | 4 |
-| 🆕 A implementar | 17 |
+| 🆕 A implementar | 11 |
 | **Total** | **50** |
 
 ### Decisiones tomadas

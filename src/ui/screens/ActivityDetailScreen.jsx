@@ -1,4 +1,5 @@
 import React from 'react';
+import { isAdmin as isTripAdmin, memberCount as countMembers } from '../../domain/trip';
 import { removeActivity, toggleVote, updateRsvp } from '../../data/activityRepository';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
@@ -13,10 +14,10 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const [deleting, setDeleting]       = React.useState(false);
 
-  const isAdmin   = currentTrip?.members?.[currentUser?.uid]?.role === 'admin';
+  const isAdmin   = isTripAdmin(currentTrip, currentUser?.uid);
   const myVote    = !!(localVotes[currentUser?.uid]);
   const voteCount = Object.keys(localVotes).length;
-  const memberCount = Object.keys(currentTrip?.members || {}).length;
+  const memberCount = countMembers(currentTrip);
 
   const propObj = {
     name:     activity.proposer?.name    || 'Alguien',

@@ -1,12 +1,13 @@
 import React from 'react';
-import { createTrip, joinTrip } from '../../data/tripRepository';
+import { createTrip } from '../../application/createTrip';
+import { joinTrip } from '../../application/joinTrip';
 import { DateRangePicker } from '../components/DateRangePicker';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
 import { PlacesInput } from '../components/PlacesInput';
 import { PAL, FONT } from '../theme';
 
-export const NewTripScreen = ({ currentUser, onTripReady }) => {
+export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null }) => {
   const [mode, setMode]         = React.useState(null);
   const [loading, setLoading]   = React.useState(false);
   const [error, setError]       = React.useState(null);
@@ -127,10 +128,22 @@ export const NewTripScreen = ({ currentUser, onTripReady }) => {
 
   return (
     <Phone bg={PAL.bg}>
+      {onCancel && (
+        <div style={{ padding:'12px 18px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
+          <div onClick={onCancel} style={{ width:38, height:38, borderRadius:11, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+            <Icon name="back" size={18} color={PAL.ink}/>
+          </div>
+          <div style={{ fontSize:17, fontWeight:700 }}>Nuevo viaje</div>
+        </div>
+      )}
       <div style={{ flex:1, display:'flex', flexDirection:'column', justifyContent:'center', padding:'0 24px', gap:20 }}>
         <div style={{ textAlign:'center', marginBottom:8 }}>
-          <div style={{ fontSize:26, fontWeight:800, letterSpacing:-0.5 }}>¡Hola, {firstName}!</div>
-          <div style={{ fontSize:14, color:PAL.inkSoft, marginTop:8, lineHeight:1.6 }}>No tenés ningún viaje activo.<br/>¿Querés crear uno o unirte?</div>
+          <div style={{ fontSize:26, fontWeight:800, letterSpacing:-0.5 }}>{onCancel ? '¿A dónde vamos?' : `¡Hola, ${firstName}!`}</div>
+          <div style={{ fontSize:14, color:PAL.inkSoft, marginTop:8, lineHeight:1.6 }}>
+            {onCancel
+              ? <>Creá un viaje nuevo o sumate<br/>a uno con su código.</>
+              : <>No tenés ningún viaje activo.<br/>¿Querés crear uno o unirte?</>}
+          </div>
         </div>
         {[
           { mode:'create', icon:'plus',  color:PAL.blue,   bg:PAL.blueSoft,   title:'Crear un viaje',       sub:'Vos sos el admin. Invitás al resto.' },

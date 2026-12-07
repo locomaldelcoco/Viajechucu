@@ -2,6 +2,11 @@ import { FB_DB, FieldValue } from './firebase';
 
 const trips = () => FB_DB.collection('trips');
 
+function toTrip(doc) {
+  const data = doc.data();
+  return { id: doc.id, ...data, createdAt: data.createdAt?.toDate?.() ?? null };
+}
+
 function generateInviteCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -9,7 +14,16 @@ function generateInviteCode() {
   return code;
 }
 
-export async function createTrip(data, user) {
+function newMember(user, role) {
+  return {
+    name:     user.displayName || 'Viajero',
+    photoURL: user.photoURL    || null,
+    role,
+    joinedAt: FieldValue.serverTimestamp(),
+  };
+}
+
+export async function insertTrip(data, user) {
   const ref = trips().doc();
   await ref.set({
     name:        data.name,
@@ -20,19 +34,12 @@ export async function createTrip(data, user) {
     createdAt:   FieldValue.serverTimestamp(),
     inviteCode:  generateInviteCode(),
     memberIds:   [user.uid],
-    members: {
-      [user.uid]: {
-        name:     user.displayName || 'Viajero',
-        photoURL: user.photoURL    || null,
-        role:     'admin',
-        joinedAt: FieldValue.serverTimestamp(),
-      },
-    },
+    members:     { [user.uid]: newMember(user, 'admin') },
   });
   return ref.id;
 }
 
-export async function joinTrip(code, user) {
+export async function addMemberByInviteCode(code, user) {
   const snap = await trips()
     .where('inviteCode', '==', code.toUpperCase().trim())
     .limit(1)
@@ -43,29 +50,19 @@ export async function joinTrip(code, user) {
   if (data.memberIds && data.memberIds.includes(user.uid)) return doc.id;
   await doc.ref.update({
     memberIds: FieldValue.arrayUnion(user.uid),
-    [`members.${user.uid}`]: {
-      name:     user.displayName || 'Viajero',
-      photoURL: user.photoURL    || null,
-      role:     'member',
-      joinedAt: FieldValue.serverTimestamp(),
-    },
+    [`members.${user.uid}`]: newMember(user, 'member'),
   });
   return doc.id;
 }
 
-export async function getUserTrip(uid) {
-  const snap = await trips()
-    .where('memberIds', 'array-contains', uid)
-    .limit(1)
-    .get();
-  if (snap.empty) return null;
-  return { id: snap.docs[0].id, ...snap.docs[0].data() };
+export async function findTripsByMember(uid) {
+  const snap = await trips().where('memberIds', 'array-contains', uid).get();
+  return snap.docs.map(toTrip);
 }
 
 export async function getTrip(tripId) {
   const doc = await trips().doc(tripId).get();
-  if (!doc.exists) return null;
-  return { id: doc.id, ...doc.data() };
+  return doc.exists ? toTrip(doc) : null;
 }
 
 export async function updateTripDates(tripId, startDate, endDate) {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { isAdmin as isTripAdmin } from '../../domain/trip';
 import { getActivities, removeActivity, toggleVote } from '../../data/activityRepository';
 import { updateTripDates } from '../../data/tripRepository';
 import { getTripDays } from '../../domain/tripDates';
@@ -20,7 +21,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
   const [dateRange, setDateRange]   = React.useState({ startDate: currentTrip?.startDate || '', endDate: currentTrip?.endDate || '' });
   const [savingDates, setSavingDates] = React.useState(false);
 
-  const isAdmin = currentTrip?.members?.[currentUser?.uid]?.role === 'admin';
+  const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
   const tripPeople = Object.values(currentTrip?.members || {}).map((m, i) => ({
     name: m.name, photoURL: m.photoURL || null,
     initial: m.name.charAt(0).toUpperCase(),

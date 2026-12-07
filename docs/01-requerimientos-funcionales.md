@@ -6,6 +6,7 @@
 - ✅ **Implementado**: la app ya lo hace.
 - 🟡 **Parcial**: existe, pero incompleto o con limitaciones.
 - 🆕 **A implementar**: requerimiento nuevo, ya aprobado.
+- ❌ **Descartado**: se evaluó y no se va a implementar.
 
 ---
 
@@ -35,12 +36,12 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 
 | ID | Requerimiento | Actor | Estado |
 |---|---|---|---|
-| RF-02.1 | El sistema debe permitir crear un viaje indicando nombre (obligatorio), destino y rango de fechas (opcionales). | Viajero | ✅ |
+| RF-02.1 | El sistema debe permitir crear un viaje indicando nombre (obligatorio), destino y rango de fechas (opcionales). Las fechas no pueden ser anteriores al día actual (RN-11). | Viajero | 🟡 (falta bloquear fechas pasadas) |
 | RF-02.2 | Al crear un viaje, el sistema debe asignar el rol de administrador a su creador. | Sistema | ✅ |
 | RF-02.3 | El sistema debe generar un código de invitación único de 6 caracteres por viaje. | Sistema | ✅ |
 | RF-02.4 | El sistema debe sugerir destinos mientras el usuario escribe (autocompletado). | Viajero | ✅ |
-| RF-02.5 | El sistema debe permitir modificar las fechas del viaje. | Según RF-05.1 | ✅ |
-| RF-02.6 | El sistema debe permitir modificar el nombre y el destino del viaje. | Según RF-05.1 | 🆕 |
+| RF-02.5 | El sistema debe permitir modificar las fechas de un viaje no finalizado. | Administrador | ✅ |
+| RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 |
 | RF-02.7 | El sistema debe mostrar el destino del viaje en un mapa. | Miembro | ✅ |
 
 ## RF-03 · Varios viajes e historial
@@ -77,7 +78,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | ID | Requerimiento | Actor | Estado |
 |---|---|---|---|
-| RF-05.1 | El sistema debe permitir definir quién puede **editar la información del viaje** (nombre, destino, fechas): *todos los miembros* o *solo administradores*. | Administrador | 🆕 |
+| RF-05.1 | ~~El sistema debe permitir definir quién puede editar la información del viaje.~~ | Administrador | ❌ (los datos del viaje solo los edita un administrador, RN-07) |
 | RF-05.2 | El sistema debe permitir definir quién puede **proponer actividades**: *todos los miembros* o *solo administradores*. | Administrador | 🆕 |
 | RF-05.3 | El sistema debe permitir activar la **aprobación de nuevos miembros**: quien use el código queda pendiente hasta que un administrador lo acepte o rechace. | Administrador | 🆕 |
 
@@ -134,13 +135,14 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-01 | Un viajero tiene **como máximo un** viaje actual. Marcar otro reemplaza al anterior. |
 | RN-02 | El estado de un viaje se calcula por fechas: **Planificado** (sin fechas o antes del inicio), **En curso** (entre inicio y fin, ambos incluidos) y **Finalizado** (después del fin). |
 | RN-03 | Si el viajero no eligió un viaje actual, se toma el viaje *En curso*. Si no hay, el *Planificado* que empieza antes. Si tampoco hay, el último creado. |
-| RN-04 | Un viaje *Finalizado* forma parte del historial y es de **solo lectura**: no se proponen, editan ni votan actividades. Para reabrirlo, un administrador puede modificar sus fechas. *(Pendiente: hoy el historial se puede consultar, pero todavía no se bloquea la edición.)* |
+| RN-04 | Un viaje *Finalizado* forma parte del historial y es **definitivo y de solo lectura**: no se proponen, editan ni votan actividades, y no se puede reabrir. *(Pendiente: hoy el historial se puede consultar, pero todavía no se bloquea la edición.)* |
 | RN-05 | Mientras un viaje tenga miembros, debe tener **al menos un** administrador. No se le puede quitar el rol al único administrador. |
 | RN-06 | Si sale el último administrador, pasa a serlo el miembro con más antigüedad en el viaje. |
-| RN-07 | Permisos por defecto de un viaje nuevo: editar información → *solo administradores*; proponer actividades → *todos*; aprobación de miembros → *desactivada*. |
+| RN-07 | Solo los administradores editan los datos del viaje (nombre, destino, fechas). Los miembros proponen actividades, votan, confirman asistencia y editan sus propias actividades. Por defecto, la aprobación de nuevos miembros está *desactivada*. |
 | RN-08 | Una actividad solo la pueden modificar o eliminar su proponente y los administradores. |
 | RN-09 | Regenerar el código de invitación invalida el anterior. |
 | RN-10 | Los montos se expresan en pesos argentinos. |
+| RN-11 | Al crear un viaje o cargar sus fechas, no se pueden elegir fechas anteriores al día actual. Así, un viaje solo llega a *Finalizado* porque pasa el tiempo. |
 
 ---
 
@@ -148,14 +150,16 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 35 |
-| 🟡 Parcial | 4 |
-| 🆕 A implementar | 11 |
+| ✅ Implementado | 34 |
+| 🟡 Parcial | 5 |
+| 🆕 A implementar | 10 |
+| ❌ Descartado | 1 |
 | **Total** | **50** |
 
 ### Decisiones tomadas
 1. **Varios viajes por usuario**, con uno marcado como *actual* y un historial de viajes finalizados (RF-03, RN-01 a RN-04).
-2. **Administración al estilo WhatsApp:** varios administradores, nombrar y quitar admins, asignación automática y permisos configurables del grupo (RF-04.8 a RF-04.12, RF-05, RN-05 a RN-07).
+   Un viaje finalizado es definitivo, y no se pueden cargar fechas pasadas (RN-04, RN-11).
+2. **Administración al estilo WhatsApp:** varios administradores, nombrar y quitar admins, asignación automática y permisos configurables del grupo (RF-04.8 a RF-04.12, RF-05.2, RF-05.3, RN-05 a RN-07). Los datos del viaje solo los edita un administrador..
 3. **Edición:** se pueden modificar los datos del viaje y de las actividades (RF-02.6, RF-06.6, RN-08).
 
 > **Siguiente paso:** casos de uso, a partir de estos requerimientos.

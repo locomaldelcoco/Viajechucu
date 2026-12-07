@@ -8,17 +8,22 @@ import { Phone } from '../components/Phone';
 import { Shake } from '../components/Shake';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
+import { TripSwitcherSheet } from '../components/TripSwitcherSheet';
 import { formatTripRange, relTime, TRIP_STATUS_LABEL } from '../format';
 import { PAL } from '../theme';
 
-export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null }) => {
+export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, trips = [], onSelectTrip = () => {} }) => {
   const firstName   = currentUser?.displayName?.split(' ')[0] || 'viajero';
   const userPhoto   = currentUser?.photoURL || currentUser?.providerData?.[0]?.photoURL || null;
   const [activityCount, setActivityCount] = React.useState(null);
   const [recentActs, setRecentActs]       = React.useState(null);
+  const [showSwitcher, setShowSwitcher]   = React.useState(false);
+  const canSwitch = trips.length >= 2;
 
   React.useEffect(() => {
     if (!currentTrip?.id) return;
+    setActivityCount(null);
+    setRecentActs(null);
     getActivities(currentTrip.id)
       .then(acts => {
         setActivityCount(acts.length);
@@ -84,7 +89,13 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: PAL.orange }}/>
               {statusLabel}
             </div>
-            <div style={{ fontSize: 22, fontWeight: 700, marginTop: 10, letterSpacing: -0.3 }}>{tripName}</div>
+            <div
+              onClick={canSwitch ? () => setShowSwitcher(true) : undefined}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, cursor: canSwitch ? 'pointer' : 'default' }}
+            >
+              <span style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3 }}>{tripName}</span>
+              {canSwitch && <Icon name="chevD" size={18} color={PAL.inkSoft} stroke={2.2}/>}
+            </div>
             <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{[tripDates, tripDest].filter(Boolean).join(' · ')}</div>
           </div>
           <div onClick={() => navigate('trips')} style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 12, fontWeight: 700, color: PAL.blueDeep, padding: '4px 0 4px 8px', cursor: 'pointer', flexShrink: 0 }}>
@@ -167,6 +178,16 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
       if (k === 'group') navigate('group');
       if (k === 'map')   navigate('map');
     }}/>
+
+    {showSwitcher && (
+      <TripSwitcherSheet
+        trips={trips}
+        currentTripId={currentTrip?.id}
+        onSelect={onSelectTrip}
+        onSeeAll={() => { setShowSwitcher(false); navigate('trips'); }}
+        onClose={() => setShowSwitcher(false)}
+      />
+    )}
   </Phone>
   );
 };

@@ -126,7 +126,7 @@ export const App = () => {
   );
 
   const views = {
-    home:              <HomeScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} />,
+    home:              <HomeScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} trips={trips} onSelectTrip={onSelectTrip} />,
     plan:              <PlanScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'type-pick':       <ActivityTypeScreen navigate={navigate} currentTrip={currentTrip} />,
     form:              <ActivityFormScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,

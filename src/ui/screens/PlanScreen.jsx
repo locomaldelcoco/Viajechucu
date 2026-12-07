@@ -1,5 +1,5 @@
 import React from 'react';
-import { isAdmin as isTripAdmin } from '../../domain/trip';
+import { tripPermissions } from '../../domain/permissions';
 import { getActivities } from '../../data/activityRepository';
 import { voteActivity } from '../../application/voteActivity';
 import { deleteActivity } from '../../application/deleteActivity';
@@ -9,6 +9,7 @@ import { Avatar, AvatarStack } from '../components/Avatar';
 import { DateRangePicker } from '../components/DateRangePicker';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
+import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
 import { PAL } from '../theme';
@@ -24,7 +25,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
   const [savingDates, setSavingDates] = React.useState(false);
   const [datesError, setDatesError]   = React.useState(null);
 
-  const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
+  const perms = tripPermissions(currentTrip, currentUser?.uid);
   const tripPeople = Object.values(currentTrip?.members || {}).map((m, i) => ({
     name: m.name, photoURL: m.photoURL || null,
     initial: m.name.charAt(0).toUpperCase(),
@@ -104,7 +105,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
         {tripDays.length === 0
           ? <div style={{ fontSize:13, color:PAL.inkSoft, padding:'10px 0', display:'flex', alignItems:'center', gap:10 }}>
               <span>Sin fechas asignadas.</span>
-              {isAdmin && !editingDates && (
+              {perms.canEditTripInfo && !editingDates && (
                 <span onClick={() => setEditingDates(true)} style={{ color:PAL.blue, fontWeight:700, cursor:'pointer', textDecoration:'underline' }}>Agregar fechas</span>
               )}
             </div>
@@ -184,14 +185,14 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
                   <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                     <Avatar p={propObj} size={20}/>
                     <span style={{ fontSize:11, color:PAL.inkSoft }}>Propuso <b style={{ color:PAL.ink }}>{e.proposer?.name?.split(' ')[0] || 'Alguien'}</b></span>
-                    <div onClick={ev => { ev.stopPropagation(); handleVote(e); }}
-                      style={{ display:'flex', alignItems:'center', gap:4, cursor:'pointer', marginLeft:'auto' }}>
+                    <div onClick={perms.canVote ? ev => { ev.stopPropagation(); handleVote(e); } : undefined}
+                      style={{ display:'flex', alignItems:'center', gap:4, cursor: perms.canVote ? 'pointer' : 'inherit', marginLeft:'auto' }}>
                       <Icon name="heart" size={15} color={myVote ? PAL.red : PAL.inkSoft} stroke={myVote ? 2.5 : 1.8}/>
                       <span style={{ fontSize:11, color: myVote ? PAL.red : PAL.inkSoft, fontWeight: myVote ? 700 : 500 }}>{voteCount}</span>
                     </div>
                   </div>
                 </div>
-                {isAdmin && (
+                {perms.canDeleteActivity(e) && (
                   <div onClick={ev => ev.stopPropagation()}>
                     <div onClick={() => setDeleting(e.id)} style={{ padding:4, cursor:'pointer' }}>
                       <Icon name="trash" size={16} color={deleting === e.id ? PAL.red : PAL.inkSoft}/>
@@ -252,12 +253,12 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
 
       {/* Floating add */}
       <div style={{ padding:'0 20px 14px' }}>
-        <Tap>
+        {!perms.canPropose ? <ReadOnlyBanner/> : <Tap>
           <div onClick={() => navigate('type-pick')} style={{ background:PAL.orange, color:'#fff', borderRadius:16, padding:'14px', textAlign:'center', fontWeight:700, fontSize:15, boxShadow:'0 10px 24px -6px rgba(255,107,53,0.55)', display:'flex', alignItems:'center', justifyContent:'center', gap:8, cursor:'pointer' }}>
             <Icon name="plus" size={18} color="#fff" stroke={2.4}/>
             Proponer actividad
           </div>
-        </Tap>
+        </Tap>}
       </div>
     </Phone>
   );

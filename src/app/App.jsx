@@ -151,7 +151,7 @@ export const App = () => {
     profile:           <ProfileScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onLeaveTrip={onLeaveTrip} />,
     group:             <GroupScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onTripUpdate={onTripUpdate} />,
     'activity-detail': <ActivityDetailScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
-    map:               <MapScreen navigate={navigate} currentTrip={currentTrip} />,
+    map:               <MapScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} />,
     trips:             <TripsScreen navigate={navigate} trips={trips} currentTripId={currentTrip.id} onSelectTrip={onSelectTrip} />,
     'new-trip':        <NewTripScreen currentUser={authUser} onTripReady={onTripReady} invite={inviteError}
                          onCancel={() => { setInviteError(null); navigate('trips'); }} />,

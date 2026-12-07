@@ -2,7 +2,7 @@ import React from 'react';
 import { getActivities } from '../../data/activityRepository';
 import { fbSignOut } from '../../data/auth';
 import { leaveTrip, LEAVE_BLOCK_MESSAGE } from '../../application/leaveTrip';
-import { leaveBlockReason, LEAVE_BLOCK } from '../../domain/permissions';
+import { leaveBlockReason, LEAVE_BLOCK, tripPermissions } from '../../domain/permissions';
 import { memberCount as countMembers } from '../../domain/trip';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
@@ -196,7 +196,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
 
       </div>
 
-      <TabBar active="me" onTab={k => {
+      <TabBar active="me" canPropose={tripPermissions(currentTrip, currentUser?.uid).canPropose} onTab={k => {
         if (k === 'home')  navigate('home');
         if (k === 'plan')  navigate('type-pick');
         if (k === 'group') navigate('group');

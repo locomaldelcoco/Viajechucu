@@ -1,9 +1,10 @@
 import { Icon } from '../components/Icon';
+import { tripPermissions } from '../../domain/permissions';
 import { Phone } from '../components/Phone';
 import { TabBar } from '../components/TabBar';
 import { PAL } from '../theme';
 
-export const MapScreen = ({ navigate = () => {}, currentTrip = null }) => {
+export const MapScreen = ({ navigate = () => {}, currentTrip = null, currentUser = null }) => {
   const destination = currentTrip?.destination || currentTrip?.name || '';
   const mapSrc = destination
     ? `https://maps.google.com/maps?q=${encodeURIComponent(destination)}&output=embed&z=13`
@@ -44,7 +45,7 @@ export const MapScreen = ({ navigate = () => {}, currentTrip = null }) => {
         </div>
       </div>
 
-      <TabBar active="map" onTab={k => {
+      <TabBar active="map" canPropose={tripPermissions(currentTrip, currentUser?.uid).canPropose} onTab={k => {
         if (k === 'home')  navigate('home');
         if (k === 'plan')  navigate('type-pick');
         if (k === 'group') navigate('group');

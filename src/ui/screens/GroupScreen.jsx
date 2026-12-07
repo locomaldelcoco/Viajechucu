@@ -1,9 +1,10 @@
 import React from 'react';
-import { isAdmin as isTripAdmin } from '../../domain/trip';
+import { tripPermissions } from '../../domain/permissions';
 import { removeMember } from '../../application/removeMember';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
+import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { shareInviteLink } from '../inviteLink';
@@ -16,7 +17,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
     initial: m.name.charAt(0).toUpperCase(), color: COLORS[i % COLORS.length],
     role: m.role, me: uid === currentUser?.uid,
   }));
-  const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
+  const perms = tripPermissions(currentTrip, currentUser?.uid);
   const [copied,   setCopied]   = React.useState(false);
   const [linkCopied, setLinkCopied] = React.useState(false);
   const [removing, setRemoving] = React.useState(null);
@@ -81,7 +82,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
                     </div>
                     <span style={{ fontSize:11, fontWeight:600, color: m.role==='admin' ? PAL.orangeInk : PAL.inkSoft, textTransform:'capitalize' }}>{m.role}</span>
                   </div>
-                  {isAdmin && !m.me && (
+                  {perms.canRemoveMember(m.id) && (
                     removing === m.id ? (
                       <div style={{ display:'flex', gap:6 }}>
                         <div onClick={() => handleRemove(m.id)} style={{ padding:'5px 10px', borderRadius:8, background:PAL.red, color:'#fff', fontSize:11, fontWeight:700, cursor:'pointer', opacity: removing2 ? 0.6 : 1 }}>
@@ -106,7 +107,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
           </div>
         </div>
 
-        <div>
+        {!perms.canShareInvite ? <ReadOnlyBanner/> : <div>
             <div style={{ fontSize:11, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.7, marginBottom:10 }}>Invitar al grupo</div>
             <div style={{ background:PAL.white, borderRadius:16, border:`1px solid ${PAL.line}`, padding:'14px 16px' }}>
               <div style={{ fontSize:12, color:PAL.inkSoft, marginBottom:12 }}>Compartí el link o el código. Para unirse, la otra persona tiene que iniciar sesión con Google.</div>
@@ -131,10 +132,10 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
                 </Tap>
               </div>
             </div>
-        </div>
+        </div>}
       </div>
 
-      <TabBar active="group" onTab={k => {
+      <TabBar active="group" canPropose={perms.canPropose} onTab={k => {
         if (k === 'home')  navigate('home');
         if (k === 'plan')  navigate('type-pick');
         if (k === 'me')    navigate('profile');

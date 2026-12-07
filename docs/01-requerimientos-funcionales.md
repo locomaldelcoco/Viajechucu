@@ -8,6 +8,10 @@
 - 🆕 **A implementar**: requerimiento nuevo, ya aprobado.
 - ❌ **Descartado**: se evaluó y no se va a implementar.
 
+**Prioridad de lo pendiente:**
+- **Esencial**: sin esto la app queda incoherente, insegura o trabada para un uso real. Va antes de publicar.
+- **Importante**: mejora la experiencia, pero la app cumple su propósito sin esto.
+
 ---
 
 ## Actores
@@ -40,8 +44,8 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-02.2 | Al crear un viaje, el sistema debe asignar el rol de administrador a su creador. | Sistema | ✅ |
 | RF-02.3 | El sistema debe generar un código de invitación único de 6 caracteres por viaje. | Sistema | ✅ |
 | RF-02.4 | El sistema debe sugerir destinos mientras el usuario escribe (autocompletado). | Viajero | ✅ |
-| RF-02.5 | El sistema debe permitir modificar las fechas de un viaje no finalizado. | Administrador | ✅ |
-| RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 |
+| RF-02.5 | El sistema debe permitir modificar las fechas de un viaje no finalizado. | Administrador | 🟡 (hoy solo se cargan fechas si el viaje no tiene; falta definir cómo se cambian) · **Esencial** |
+| RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 · Importante |
 | RF-02.7 | El sistema debe mostrar el destino del viaje en un mapa. | Miembro | ✅ |
 
 ## RF-03 · Varios viajes e historial
@@ -63,14 +67,14 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-04.2 | El sistema debe rechazar códigos inexistentes con un mensaje claro. | Sistema | ✅ |
 | RF-04.3 | El sistema debe mostrar la lista de miembros con su rol. | Miembro | ✅ |
 | RF-04.4 | El sistema debe mostrar el código de invitación a todos los miembros y permitir copiarlo o compartir un link para unirse. | Miembro | ✅ |
-| RF-04.5 | El sistema debe permitir a cualquier miembro, administradores incluidos, salir del viaje. | Miembro | 🟡 (hoy el admin no puede salir si hay otros miembros) |
+| RF-04.5 | El sistema debe permitir a cualquier miembro, administradores incluidos, salir del viaje. | Miembro | 🟡 (hoy el admin no puede salir si hay otros miembros) · **Esencial** |
 | RF-04.6 | Si el último miembro sale, el sistema debe eliminar el viaje. | Sistema | ✅ |
 | RF-04.7 | El sistema debe permitir a un administrador expulsar a un miembro. | Administrador | ✅ |
-| RF-04.8 | El sistema debe permitir que un viaje tenga más de un administrador. | Sistema | 🆕 |
-| RF-04.9 | El sistema debe permitir a un administrador nombrar administrador a otro miembro. | Administrador | 🆕 |
-| RF-04.10 | El sistema debe permitir a un administrador quitarle el rol a otro administrador. | Administrador | 🆕 |
-| RF-04.11 | Si el último administrador sale, el sistema debe asignar el rol automáticamente (ver RN-06). | Sistema | 🆕 |
-| RF-04.12 | El sistema debe permitir a un administrador regenerar el código de invitación. | Administrador | 🆕 |
+| RF-04.8 | El sistema debe permitir que un viaje tenga más de un administrador. | Sistema | 🆕 · **Esencial** |
+| RF-04.9 | El sistema debe permitir a un administrador nombrar administrador a otro miembro. | Administrador | 🆕 · **Esencial** |
+| RF-04.10 | El sistema debe permitir a un administrador quitarle el rol a otro administrador. | Administrador | 🆕 · Importante |
+| RF-04.11 | Si el último administrador sale, el sistema debe asignar el rol automáticamente (ver RN-06). | Sistema | 🆕 · **Esencial** |
+| RF-04.12 | El sistema debe permitir a un administrador regenerar el código de invitación. | Administrador | 🆕 · Importante |
 | RF-04.13 | El sistema debe permitir unirse a un viaje abriendo un link de invitación. Si la persona no inició sesión, primero debe autenticarse. | Viajero | ✅ |
 
 ## RF-05 · Permisos del grupo
@@ -80,8 +84,8 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | ID | Requerimiento | Actor | Estado |
 |---|---|---|---|
 | RF-05.1 | ~~El sistema debe permitir definir quién puede editar la información del viaje.~~ | Administrador | ❌ (los datos del viaje solo los edita un administrador, RN-07) |
-| RF-05.2 | El sistema debe permitir definir quién puede **proponer actividades**: *todos los miembros* o *solo administradores*. | Administrador | 🆕 |
-| RF-05.3 | El sistema debe permitir activar la **aprobación de nuevos miembros**: quien use el código queda pendiente hasta que un administrador lo acepte o rechace. | Administrador | 🆕 |
+| RF-05.2 | El sistema debe permitir definir quién puede **proponer actividades**: *todos los miembros* o *solo administradores*. | Administrador | 🆕 · Importante |
+| RF-05.3 | El sistema debe permitir activar la **aprobación de nuevos miembros**: quien use el código queda pendiente hasta que un administrador lo acepte o rechace. | Administrador | 🆕 · Importante |
 
 ## RF-06 · Actividades
 
@@ -91,8 +95,8 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RF-06.2 | La actividad debe tener título, y opcionalmente lugar, día, hora, costo en pesos argentinos y notas. | Miembro | ✅ |
 | RF-06.3 | El sistema debe registrar quién propuso cada actividad. | Sistema | ✅ |
 | RF-06.4 | El sistema debe mostrar el detalle de una actividad (proponente, votos, asistencia, notas). | Miembro | ✅ |
-| RF-06.5 | El sistema debe permitir eliminar una actividad a su proponente o a un administrador. | Miembro / Administrador | 🟡 (hoy solo el admin) |
-| RF-06.6 | El sistema debe permitir modificar cualquier dato de una actividad, incluido el día asignado, a su proponente o a un administrador. | Miembro / Administrador | 🆕 |
+| RF-06.5 | El sistema debe permitir eliminar una actividad a su proponente o a un administrador. | Miembro / Administrador | ✅ |
+| RF-06.6 | El sistema debe permitir modificar cualquier dato de una actividad, incluido el día asignado, a su proponente o a un administrador. | Miembro / Administrador | 🆕 · **Esencial** |
 
 ## RF-07 · Votación y asistencia
 
@@ -111,13 +115,13 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RF-08.2 | Dentro de cada día, el sistema debe ordenar las actividades por hora. | Sistema | ✅ |
 | RF-08.3 | El sistema debe mostrar aparte las actividades sin día asignado. | Miembro | ✅ |
 | RF-08.4 | El sistema debe mostrar en la pantalla principal las últimas propuestas del viaje actual. | Miembro | ✅ |
-| RF-08.5 | El sistema debe mostrar el costo total estimado del viaje por persona. | Miembro | 🆕 |
+| RF-08.5 | El sistema debe mostrar el costo total estimado del viaje por persona. | Miembro | 🆕 · Importante |
 
 ## RF-09 · Notificaciones
 
 | ID | Requerimiento | Actor | Estado |
 |---|---|---|---|
-| RF-09.1 | El sistema debe avisar a los miembros cuando otro miembro propone una actividad. | Sist. notificaciones | 🟡 (solo con la app abierta) |
+| RF-09.1 | El sistema debe avisar a los miembros cuando otro miembro propone una actividad. | Sist. notificaciones | 🟡 (solo con la app abierta) · Importante |
 | RF-09.2 | El sistema no debe notificar al propio proponente. | Sistema | ✅ |
 
 ## RF-10 · Aplicación y soporte
@@ -136,7 +140,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-01 | Un viajero tiene **como máximo un** viaje actual. Marcar otro reemplaza al anterior. |
 | RN-02 | El estado de un viaje se calcula por fechas: **Planificado** (sin fechas o antes del inicio), **En curso** (entre inicio y fin, ambos incluidos) y **Finalizado** (después del fin). |
 | RN-03 | Si el viajero no eligió un viaje actual, se toma el viaje *En curso*. Si no hay, el *Planificado* que empieza antes. Si tampoco hay, el último creado. |
-| RN-04 | Un viaje *Finalizado* forma parte del historial y es **definitivo y de solo lectura**: no se proponen, editan ni votan actividades, no se puede reabrir, nadie puede salir ni ser expulsado y no se suman miembros nuevos. *(Las acciones ya se bloquean; falta ocultar los botones en la interfaz.)* |
+| RN-04 | Un viaje *Finalizado* forma parte del historial y es **definitivo y de solo lectura**: no se proponen, editan ni votan actividades, no se puede reabrir, nadie puede salir ni ser expulsado y no se suman miembros nuevos. |
 | RN-05 | Mientras un viaje tenga miembros, debe tener **al menos un** administrador. No se le puede quitar el rol al único administrador. |
 | RN-06 | Si sale el último administrador, pasa a serlo el miembro con más antigüedad en el viaje. |
 | RN-07 | Solo los administradores editan los datos del viaje (nombre, destino, fechas). Los miembros proponen actividades, votan, confirman asistencia y editan sus propias actividades. Por defecto, la aprobación de nuevos miembros está *desactivada*. |

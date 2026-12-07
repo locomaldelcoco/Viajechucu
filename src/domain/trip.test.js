@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tripStatus, pickCurrentTrip, groupTripsByStatus, isAdmin, canLeave, memberCount } from './trip';
-import { getTripDays } from './tripDates';
+import { tripStatus, pickCurrentTrip, groupTripsByStatus, isAdmin, memberCount } from './trip';
+import { getTripDays, validateTripDates } from './tripDates';
 
 const today = new Date(2027, 0, 12); // 12 ene 2027
 
@@ -96,10 +96,29 @@ describe('roles', () => {
     expect(memberCount(null)).toBe(0);
   });
 
-  it('blocks an admin from leaving while others remain', () => {
-    expect(canLeave(t, 'u1')).toBe(false);
-    expect(canLeave(t, 'u2')).toBe(true);
-    expect(canLeave(trip('b', '', '', { members: { u1: { role: 'admin' } } }), 'u1')).toBe(true);
+});
+
+describe('validateTripDates (RN-11)', () => {
+  it('accepts a trip without dates', () => {
+    expect(validateTripDates('', '', today)).toBeNull();
+  });
+
+  it('accepts dates from today on', () => {
+    expect(validateTripDates('12 ene 2027', '15 ene 2027', today)).toBeNull();
+    expect(validateTripDates('20 ene 2027', '', today)).toBeNull();
+  });
+
+  it('rejects a start date in the past', () => {
+    expect(validateTripDates('11 ene 2027', '15 ene 2027', today)).toMatch(/anterior a hoy/);
+  });
+
+  it('rejects an end date before the start', () => {
+    expect(validateTripDates('20 ene 2027', '18 ene 2027', today)).toMatch(/anterior a la de salida/);
+  });
+
+  it('rejects an end date without a start, or a malformed date', () => {
+    expect(validateTripDates('', '18 ene 2027', today)).toMatch(/fecha de salida/);
+    expect(validateTripDates('20 xyz 2027', '', today)).toMatch(/fecha de salida/);
   });
 });
 

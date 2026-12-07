@@ -20,13 +20,16 @@ export function memberCount(trip) {
   return Object.keys(trip?.members || {}).length;
 }
 
+export function isMember(trip, uid) {
+  return !!trip?.members?.[uid];
+}
+
 export function isAdmin(trip, uid) {
   return trip?.members?.[uid]?.role === 'admin';
 }
 
-// An admin cannot leave while other members remain, until role transfer exists (RF-03.7).
-export function canLeave(trip, uid) {
-  return !(isAdmin(trip, uid) && memberCount(trip) > 1);
+export function isFinished(trip, today = new Date()) {
+  return tripStatus(trip, today) === TRIP_STATUS.FINISHED;
 }
 
 const startTime   = trip => tripRange(trip.startDate, trip.endDate)?.start.getTime() ?? Infinity;

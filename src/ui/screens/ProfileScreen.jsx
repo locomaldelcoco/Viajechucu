@@ -1,8 +1,9 @@
 import React from 'react';
 import { getActivities } from '../../data/activityRepository';
 import { fbSignOut } from '../../data/auth';
-import { leaveTrip } from '../../application/leaveTrip';
-import { canLeave, memberCount as countMembers } from '../../domain/trip';
+import { leaveTrip, LEAVE_BLOCK_MESSAGE } from '../../application/leaveTrip';
+import { leaveBlockReason, LEAVE_BLOCK } from '../../domain/permissions';
+import { memberCount as countMembers } from '../../domain/trip';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
 import { TabBar } from '../components/TabBar';
@@ -28,6 +29,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
 
   const memberCount = countMembers(currentTrip);
   const tripDates   = [currentTrip?.startDate, currentTrip?.endDate].filter(Boolean).join(' — ');
+  const leaveBlock  = leaveBlockReason(currentTrip, currentUser?.uid);
 
   const handleLeave = async () => {
     setLeaving(true);
@@ -36,7 +38,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
       await leaveTrip(currentTrip, currentUser.uid);
       await onLeaveTrip();
     } catch(e) {
-      setLeaveError('No se pudo salir del viaje. Intentá de nuevo.');
+      setLeaveError(e.message || 'No se pudo salir del viaje. Intentá de nuevo.');
       setLeaving(false);
     }
   };
@@ -155,12 +157,12 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
         {/* Salir del viaje */}
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Viaje</div>
-          {!canLeave(currentTrip, currentUser?.uid) ? (
+          {leaveBlock ? (
             <div style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Icon name="users" size={17} color={PAL.red}/>
+                <Icon name={leaveBlock === LEAVE_BLOCK.FINISHED ? 'clock' : 'users'} size={17} color={PAL.red}/>
               </div>
-              <span style={{ flex: 1, fontSize: 13, color: PAL.inkSoft, lineHeight: 1.4 }}>Sos el admin. Pedile a otro miembro que asuma el rol antes de salir.</span>
+              <span style={{ flex: 1, fontSize: 13, color: PAL.inkSoft, lineHeight: 1.4 }}>{LEAVE_BLOCK_MESSAGE[leaveBlock]}</span>
             </div>
           ) : confirmLeave ? (
             <div style={{ background: PAL.white, borderRadius: 16, border: `1.5px solid ${PAL.red}`, padding: '14px 16px' }}>

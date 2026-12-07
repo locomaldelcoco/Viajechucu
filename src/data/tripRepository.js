@@ -39,20 +39,16 @@ export async function insertTrip(data, user) {
   return ref.id;
 }
 
-export async function addMemberByInviteCode(code, user) {
-  const snap = await trips()
-    .where('inviteCode', '==', code.toUpperCase().trim())
-    .limit(1)
-    .get();
-  if (snap.empty) throw new Error('Código inválido. Pedíselo a quien creó el viaje.');
-  const doc  = snap.docs[0];
-  const data = doc.data();
-  if (data.memberIds && data.memberIds.includes(user.uid)) return doc.id;
-  await doc.ref.update({
+export async function findTripByInviteCode(code) {
+  const snap = await trips().where('inviteCode', '==', code.toUpperCase().trim()).limit(1).get();
+  return snap.empty ? null : toTrip(snap.docs[0]);
+}
+
+export async function addMember(tripId, user) {
+  await trips().doc(tripId).update({
     memberIds: FieldValue.arrayUnion(user.uid),
     [`members.${user.uid}`]: newMember(user, 'member'),
   });
-  return doc.id;
 }
 
 export async function findTripsByMember(uid) {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { isAdmin as isTripAdmin } from '../../domain/trip';
-import { removeTripMember } from '../../data/tripRepository';
+import { removeMember } from '../../application/removeMember';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
@@ -25,11 +25,9 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
   const handleRemove = async (uid) => {
     setRemoving2(true);
     try {
-      await removeTripMember(currentTrip.id, uid);
-      const newMembers   = { ...currentTrip.members };
-      delete newMembers[uid];
-      const newMemberIds = (currentTrip.memberIds || []).filter(id => id !== uid);
-      onTripUpdate({ ...currentTrip, members: newMembers, memberIds: newMemberIds });
+      onTripUpdate(await removeMember(currentTrip, currentUser.uid, uid));
+    } catch (e) {
+      console.error('Remove member error:', e);
     } finally { setRemoving(null); setRemoving2(false); }
   };
 

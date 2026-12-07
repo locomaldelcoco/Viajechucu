@@ -28,6 +28,19 @@ export function tripRange(startDate, endDate) {
   return { start, end };
 }
 
+// RN-11: dates are optional, but chosen dates cannot be in the past. Returns an error message or null.
+export function validateTripDates(startDate, endDate, today = new Date()) {
+  if (!startDate && !endDate) return null;
+  const valid = d => d && !isNaN(d);
+  const start = parseTripDate(startDate);
+  const end   = parseTripDate(endDate);
+  if (!valid(start)) return 'Elegí la fecha de salida.';
+  if (endDate && !valid(end)) return 'La fecha de regreso no es válida.';
+  if (start < startOfDay(today)) return 'La fecha de salida no puede ser anterior a hoy.';
+  if (end && end < start) return 'La fecha de regreso no puede ser anterior a la de salida.';
+  return null;
+}
+
 export function getTripDays(startDate, endDate) {
   const range = tripRange(startDate, endDate);
   if (!range) return [];

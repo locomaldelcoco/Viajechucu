@@ -44,7 +44,7 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-02.2 | Al crear un viaje, el sistema debe asignar el rol de administrador a su creador. | Sistema | ✅ |
 | RF-02.3 | El sistema debe generar un código de invitación único de 6 caracteres por viaje. | Sistema | ✅ |
 | RF-02.4 | El sistema debe sugerir destinos mientras el usuario escribe (autocompletado). | Viajero | ✅ |
-| RF-02.5 | El sistema debe permitir modificar las fechas de un viaje no finalizado. | Administrador | 🟡 (hoy solo se cargan fechas si el viaje no tiene; falta definir cómo se cambian) · **Esencial** |
+| RF-02.5 | El sistema debe permitir al administrador cambiar las fechas de un viaje no finalizado, o quitarlas si todavía no empezó (RN-13 a RN-17). | Administrador | 🟡 (hoy solo se cargan fechas si el viaje no tiene) · **Esencial** |
 | RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 · Importante |
 | RF-02.7 | El sistema debe mostrar el destino del viaje en un mapa. | Miembro | ✅ |
 
@@ -147,8 +147,13 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-08 | Una actividad solo la pueden modificar o eliminar su proponente y los administradores. |
 | RN-09 | Regenerar el código de invitación invalida el anterior. |
 | RN-10 | Los montos se expresan en pesos argentinos. |
-| RN-11 | Al crear un viaje o cargar sus fechas, no se pueden elegir fechas anteriores al día actual. Así, un viaje solo llega a *Finalizado* porque pasa el tiempo. |
+| RN-11 | Al crear un viaje o cargar sus fechas, no se pueden elegir fechas anteriores al día actual. La única excepción es terminar antes un viaje en curso (RN-15). |
 | RN-12 | El código y el link de invitación solo los ven los miembros del viaje. Para unirse, por código o por link, siempre hay que iniciar sesión. |
+| RN-13 | Al cambiar la fecha de salida, las actividades con día se corren la misma cantidad de días. Las que después quedan fuera del viaje pasan a *Sin día*. Antes de guardar, el admin ve un resumen de qué se mueve. Votos, confirmaciones y notas se conservan. |
+| RN-14 | En un viaje *En curso*, la salida queda fija y solo se cambia el regreso. |
+| RN-15 | Si el regreso de un viaje *En curso* se pone antes de hoy, el viaje se finaliza en el acto. Requiere una segunda confirmación escribiendo el nombre del viaje. Las actividades que quedan sin día se **eliminan**, porque no se realizaron, y la confirmación le muestra al admin cuáles son. |
+| RN-16 | Actualmente un viaje puede durar como máximo 30 días. |
+| RN-17 | Las fechas se pueden quitar solo en un viaje *Planificado*. Todas sus actividades pasan a *Sin día*, conservando votos, confirmaciones y notas, y el admin lo confirma antes. |
 
 ---
 

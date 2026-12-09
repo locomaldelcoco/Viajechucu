@@ -5,7 +5,7 @@ import { leaveTrip, LEAVE_BLOCK_MESSAGE } from '../../application/leaveTrip';
 import { leaveBlockReason, LEAVE_BLOCK, tripPermissions } from '../../domain/permissions';
 import { memberCount as countMembers, nextAdminAfterLeave } from '../../domain/trip';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { PAL } from '../theme';
@@ -51,7 +51,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
   );
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       {/* Portada + avatar superpuesto */}
       <div style={{ position: 'relative', flexShrink: 0, marginBottom: 48 }}>
         <div style={{ height: 130, background: `linear-gradient(135deg, ${PAL.blueDeep}, ${PAL.blue})`, position: 'relative', overflow: 'hidden' }}>
@@ -205,6 +205,6 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
         if (k === 'group') navigate('group');
         if (k === 'map')   navigate('map');
       }}/>
-    </Phone>
+    </AppScreen>
   );
 };

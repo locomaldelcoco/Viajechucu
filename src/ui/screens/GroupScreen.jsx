@@ -4,7 +4,7 @@ import { removeMember } from '../../application/removeMember';
 import { makeAdmin } from '../../application/makeAdmin';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
@@ -55,7 +55,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
   };
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ padding:'10px 16px', display:'flex', alignItems:'center', gap:10, background:PAL.white, borderBottom:`1px solid ${PAL.line}`, flexShrink:0 }}>
         <Tap>
           <div onClick={() => navigate('home')} style={{ width:40, height:40, borderRadius:12, background:PAL.bg, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
@@ -160,6 +160,6 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
         if (k === 'me')    navigate('profile');
         if (k === 'map')   navigate('map');
       }}/>
-    </Phone>
+    </AppScreen>
   );
 };

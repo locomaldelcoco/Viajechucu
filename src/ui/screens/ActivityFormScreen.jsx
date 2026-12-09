@@ -3,7 +3,7 @@ import { proposeActivity } from '../../application/proposeActivity';
 import { editActivity } from '../../application/editActivity';
 import { getTripDays } from '../../domain/tripDates';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { PlacesInput } from '../components/PlacesInput';
 import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
@@ -23,7 +23,7 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
   const [saving, setSaving] = React.useState(false);
   const [err, setErr]       = React.useState('');
 
-  const inp = { background:PAL.white, borderRadius:14, padding:'13px 16px', border:`1px solid ${PAL.line}`, fontSize:14, width:'100%', outline:'none', fontFamily:'Inter, sans-serif', color:PAL.ink, boxSizing:'border-box' };
+  const inp = { background:PAL.white, borderRadius:14, padding:'13px 16px', border:`1px solid ${PAL.line}`, fontSize:16, width:'100%', outline:'none', fontFamily:'Inter, sans-serif', color:PAL.ink, boxSizing:'border-box' };
 
   const handleSubmit = async () => {
     if (!title.trim()) { setErr('El título es obligatorio.'); return; }
@@ -51,7 +51,7 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
   };
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ padding:'10px 16px', display:'flex', alignItems:'center', gap:10 }}>
         <Tap>
           <div onClick={() => editing ? navigate('activity-detail', { activity }) : navigate('type-pick')} style={{ width:40, height:40, borderRadius:12, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
@@ -151,6 +151,6 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
           </div>
         </Tap>
       </div>
-    </Phone>
+    </AppScreen>
   );
 };

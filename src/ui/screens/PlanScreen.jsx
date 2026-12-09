@@ -1,12 +1,11 @@
 import React from 'react';
 import { tripPermissions } from '../../domain/permissions';
+import { isFinished } from '../../domain/trip';
 import { getActivities } from '../../data/activityRepository';
 import { voteActivity } from '../../application/voteActivity';
 import { deleteActivity } from '../../application/deleteActivity';
-import { setTripDates } from '../../application/setTripDates';
 import { getTripDays } from '../../domain/tripDates';
 import { Avatar, AvatarStack } from '../components/Avatar';
-import { DateRangePicker } from '../components/DateRangePicker';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
 import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
@@ -14,16 +13,12 @@ import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
 import { PAL } from '../theme';
 
-export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUser = null, onTripUpdate = () => {} }) => {
+export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUser = null }) => {
   const tripDays = getTripDays(currentTrip?.startDate, currentTrip?.endDate);
   const [activeDay, setActiveDay]   = React.useState(tripDays[0] || '');
   const [activities, setActivities] = React.useState([]);
   const [loading, setLoading]       = React.useState(true);
   const [deleting, setDeleting]     = React.useState(null);
-  const [editingDates, setEditingDates] = React.useState(false);
-  const [dateRange, setDateRange]   = React.useState({ startDate: currentTrip?.startDate || '', endDate: currentTrip?.endDate || '' });
-  const [savingDates, setSavingDates] = React.useState(false);
-  const [datesError, setDatesError]   = React.useState(null);
 
   const perms = tripPermissions(currentTrip, currentUser?.uid);
   const tripPeople = Object.values(currentTrip?.members || {}).map((m, i) => ({
@@ -72,18 +67,6 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
     }
   };
 
-  const handleSaveDates = async () => {
-    if (!dateRange.startDate || !dateRange.endDate) return;
-    setSavingDates(true);
-    setDatesError(null);
-    try {
-      onTripUpdate(await setTripDates(currentTrip, currentUser.uid, dateRange.startDate, dateRange.endDate));
-      setEditingDates(false);
-    } catch(err) {
-      setDatesError(err.message || 'No se pudieron guardar las fechas.');
-    } finally { setSavingDates(false); }
-  };
-
   return (
     <Phone bg={PAL.bg}>
       {/* Top bar */}
@@ -97,6 +80,11 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
           <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:600, textTransform:'uppercase', letterSpacing:0.4 }}>{currentTrip?.destination || currentTrip?.name || 'Mi viaje'}</div>
           <div style={{ fontSize:17, fontWeight:700, marginTop:-1 }}>Plan del viaje</div>
         </div>
+        {perms.canEditTripInfo && tripDays.length > 0 && (
+          <div onClick={() => navigate('trip-dates')} title="Editar fechas" style={{ width:40, height:40, borderRadius:12, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+            <Icon name="calendar" size={18} color={PAL.blue}/>
+          </div>
+        )}
         <AvatarStack people={tripPeople} size={26} bg={PAL.bg}/>
       </div>
 
@@ -105,8 +93,8 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
         {tripDays.length === 0
           ? <div style={{ fontSize:13, color:PAL.inkSoft, padding:'10px 0', display:'flex', alignItems:'center', gap:10 }}>
               <span>Sin fechas asignadas.</span>
-              {perms.canEditTripInfo && !editingDates && (
-                <span onClick={() => setEditingDates(true)} style={{ color:PAL.blue, fontWeight:700, cursor:'pointer', textDecoration:'underline' }}>Agregar fechas</span>
+              {perms.canEditTripInfo && (
+                <span onClick={() => navigate('trip-dates')} style={{ color:PAL.blue, fontWeight:700, cursor:'pointer', textDecoration:'underline' }}>Agregar fechas</span>
               )}
             </div>
           : tripDays.map(d => {
@@ -125,28 +113,6 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
             })
         }
       </div>
-
-      {/* Inline date editor */}
-      {editingDates && (
-        <div style={{ padding:'0 16px 12px', flexShrink:0 }}>
-          <DateRangePicker
-            startDate={dateRange.startDate}
-            endDate={dateRange.endDate}
-            onChange={dr => setDateRange(dr)}
-          />
-          {datesError && <div style={{ fontSize:12, color:PAL.red, fontWeight:600, marginTop:10, textAlign:'center' }}>{datesError}</div>}
-          <div style={{ display:'flex', gap:8, marginTop:10 }}>
-            <div onClick={savingDates || !dateRange.startDate || !dateRange.endDate ? undefined : handleSaveDates}
-              style={{ flex:1, background: (!dateRange.startDate || !dateRange.endDate || savingDates) ? PAL.line : PAL.blue, color:'#fff', borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor: (!dateRange.startDate || !dateRange.endDate || savingDates) ? 'default' : 'pointer' }}>
-              {savingDates ? 'Guardando…' : 'Guardar fechas'}
-            </div>
-            <div onClick={() => setEditingDates(false)}
-              style={{ flex:1, background:PAL.white, border:`1px solid ${PAL.line}`, borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor:'pointer' }}>
-              Cancelar
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Items */}
       <div style={{ flex:1, padding:'4px 16px 12px', overflowY:'auto', display:'flex', flexDirection:'column', gap:10 }}>
@@ -214,7 +180,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
         {/* Actividades sin día asignado */}
         {unassignedActivities.length > 0 && (
           <div style={{ marginTop: dayActivities.length > 0 ? 16 : 0 }}>
-            <div style={{ fontSize:11, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.6, marginBottom:8 }}>Sin día asignado</div>
+            <div style={{ fontSize:11, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.6, marginBottom:8 }}>{isFinished(currentTrip) ? 'No realizadas' : 'Sin día asignado'}</div>
             {unassignedActivities.map(e => {
               const myVote    = !!(e.votes || {})[currentUser?.uid];
               const voteCount = Object.keys(e.votes || {}).length;

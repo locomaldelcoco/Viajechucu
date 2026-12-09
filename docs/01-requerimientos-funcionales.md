@@ -44,7 +44,7 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-02.2 | Al crear un viaje, el sistema debe asignar el rol de administrador a su creador. | Sistema | ✅ |
 | RF-02.3 | El sistema debe generar un código de invitación único de 6 caracteres por viaje. | Sistema | ✅ |
 | RF-02.4 | El sistema debe sugerir destinos mientras el usuario escribe (autocompletado). | Viajero | ✅ |
-| RF-02.5 | El sistema debe permitir al administrador cambiar las fechas de un viaje no finalizado, o quitarlas si todavía no empezó (RN-13 a RN-17). | Administrador | 🟡 (hoy solo se cargan fechas si el viaje no tiene) · **Esencial** |
+| RF-02.5 | El sistema debe permitir al administrador cambiar las fechas de un viaje no finalizado, o quitarlas si todavía no empezó (RN-13 a RN-17). | Administrador | ✅ |
 | RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 · Importante |
 | RF-02.7 | El sistema debe mostrar el destino del viaje en un mapa. | Miembro | ✅ |
 
@@ -154,6 +154,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-15 | Si el regreso de un viaje *En curso* se pone antes de hoy, el viaje se finaliza en el acto. Requiere una segunda confirmación escribiendo el nombre del viaje. Las actividades que quedan sin día se **eliminan**, porque no se realizaron, y la confirmación le muestra al admin cuáles son. |
 | RN-16 | Actualmente un viaje puede durar como máximo 30 días. |
 | RN-17 | Las fechas se pueden quitar solo en un viaje *Planificado*. Todas sus actividades pasan a *Sin día*, conservando votos, confirmaciones y notas, y el admin lo confirma antes. |
+| RN-18 | Cuando un viaje termina solo porque pasaron sus fechas, las actividades sin día no se eliminan: quedan visibles en el historial como *no realizadas*. |
 
 ---
 
@@ -161,8 +162,8 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 42 |
-| 🟡 Parcial | 2 |
+| ✅ Implementado | 43 |
+| 🟡 Parcial | 1 |
 | 🆕 A implementar | 6 |
 | ❌ Descartado | 1 |
 | **Total** | **51** |

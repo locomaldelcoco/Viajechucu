@@ -66,8 +66,16 @@ export async function getTrip(tripId) {
   return doc.exists ? toTrip(doc) : null;
 }
 
-export async function updateTripDates(tripId, startDate, endDate) {
-  await trips().doc(tripId).update({ startDate, endDate });
+// Dates and every affected activity change in one batch, so the plan never mixes old and new days.
+export async function applyTripDateChange(tripId, { startDate, endDate }, dayChanges, deletedActivityIds) {
+  const tripRef = trips().doc(tripId);
+  const batch   = FB_DB.batch();
+  batch.update(tripRef, { startDate, endDate });
+  for (const [actId, day] of Object.entries(dayChanges)) {
+    batch.update(tripRef.collection('activities').doc(actId), { day, updatedAt: FieldValue.serverTimestamp() });
+  }
+  for (const actId of deletedActivityIds) batch.delete(tripRef.collection('activities').doc(actId));
+  await batch.commit();
 }
 
 // Promoting the new admin in the same update keeps the trip from ever being left without one.

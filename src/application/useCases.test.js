@@ -4,7 +4,7 @@ vi.mock('../data/tripRepository', () => ({
   insertTrip: vi.fn(async () => 'new-trip'),
   findTripByInviteCode: vi.fn(),
   addMember: vi.fn(),
-  updateTripDates: vi.fn(),
+  applyTripDateChange: vi.fn(),
   removeTripMember: vi.fn(),
   setMemberRole: vi.fn(),
   deleteTrip: vi.fn(),
@@ -14,6 +14,7 @@ vi.mock('../data/userRepository', () => ({
   setCurrentTripId: vi.fn(),
 }));
 vi.mock('../data/activityRepository', () => ({
+  getActivities: vi.fn(async () => []),
   addActivity: vi.fn(async () => 'new-activity'),
   updateActivity: vi.fn(),
   toggleVote: vi.fn(),
@@ -26,7 +27,7 @@ import * as activityRepo from '../data/activityRepository';
 import { createTrip } from './createTrip';
 import { joinTrip } from './joinTrip';
 import { leaveTrip } from './leaveTrip';
-import { setTripDates } from './setTripDates';
+import { changeTripDates } from './changeTripDates';
 import { removeMember } from './removeMember';
 import { proposeActivity } from './proposeActivity';
 import { voteActivity } from './voteActivity';
@@ -37,11 +38,9 @@ import { makeAdmin } from './makeAdmin';
 import { NotAllowedError } from './guard';
 
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const daysFromNow = n => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-};
+const dateFromNow = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+const daysFromNow = n => { const d = dateFromNow(n); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const isoFromNow  = n => { const d = dateFromNow(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const members = { admin: { role: 'admin' }, ana: { role: 'member' } };
 const openTrip     = { id: 'open', startDate: daysFromNow(5),   endDate: daysFromNow(9),  members };
@@ -97,7 +96,7 @@ describe('finished trips are read-only (RN-04)', () => {
     ['rsvp',      () => setAttendance(finishedTrip, 'a1', 'ana', 'going'),  activityRepo.updateRsvp],
     ['delete',    () => deleteActivity(finishedTrip, activity, 'admin'),    activityRepo.removeActivity],
     ['edit',      () => editActivity(finishedTrip, activity, 'ana', { title: 'Y' }), activityRepo.updateActivity],
-    ['dates',     () => setTripDates(finishedTrip, 'admin', daysFromNow(1), daysFromNow(2)), tripRepo.updateTripDates],
+    ['dates',     () => changeTripDates(finishedTrip, 'admin', daysFromNow(1), daysFromNow(2)), tripRepo.applyTripDateChange],
     ['expel',     () => removeMember(finishedTrip, 'admin', 'ana'),         tripRepo.removeTripMember],
     ['leave',     () => leaveTrip(finishedTrip, 'ana'),                     tripRepo.removeTripMember],
     ['make admin', () => makeAdmin(finishedTrip, 'admin', 'ana'),            tripRepo.setMemberRole],
@@ -121,10 +120,31 @@ describe('on an open trip', () => {
     expect(activityRepo.removeActivity).toHaveBeenCalledWith('open', 'a2');
   });
 
-  it('lets only the admin set dates, and never in the past', async () => {
-    await expect(setTripDates(openTrip, 'ana', daysFromNow(1), daysFromNow(2))).rejects.toBeInstanceOf(NotAllowedError);
-    await expect(setTripDates(openTrip, 'admin', daysFromNow(-3), daysFromNow(2))).rejects.toThrow(/anterior a hoy/);
-    await expect(setTripDates(openTrip, 'admin', daysFromNow(1), daysFromNow(2))).resolves.toMatchObject({ startDate: daysFromNow(1) });
+  it('lets only the admin change dates, and never to the past', async () => {
+    await expect(changeTripDates(openTrip, 'ana', daysFromNow(1), daysFromNow(2))).rejects.toBeInstanceOf(NotAllowedError);
+    await expect(changeTripDates(openTrip, 'admin', daysFromNow(-3), daysFromNow(2))).rejects.toThrow(/anterior a hoy/);
+    await expect(changeTripDates(openTrip, 'admin', daysFromNow(1), daysFromNow(2))).resolves.toMatchObject({ startDate: daysFromNow(1) });
+  });
+
+  it('saves the dates and moves the activities together', async () => {
+    activityRepo.getActivities.mockResolvedValueOnce([
+      { id: 'first', day: isoFromNow(5) },
+      { id: 'last',  day: isoFromNow(9) },
+    ]);
+    await changeTripDates(openTrip, 'admin', daysFromNow(7), daysFromNow(9));
+    expect(tripRepo.applyTripDateChange).toHaveBeenCalledWith(
+      'open', { startDate: daysFromNow(7), endDate: daysFromNow(9) }, { first: isoFromNow(7), last: '' }, [],
+    );
+  });
+
+  it('asks for confirmation before finishing an ongoing trip early', async () => {
+    const ongoingTrip = { ...openTrip, startDate: daysFromNow(-3), endDate: daysFromNow(3) };
+    activityRepo.getActivities.mockResolvedValue([{ id: 'later', day: isoFromNow(1) }, { id: 'someday', day: '' }]);
+    await expect(changeTripDates(ongoingTrip, 'admin', daysFromNow(-3), daysFromNow(-1))).rejects.toThrow(/Confirmá/);
+    expect(tripRepo.applyTripDateChange).not.toHaveBeenCalled();
+    await changeTripDates(ongoingTrip, 'admin', daysFromNow(-3), daysFromNow(-1), { confirmFinish: true });
+    expect(tripRepo.applyTripDateChange).toHaveBeenCalledWith('open', expect.anything(), {}, ['later', 'someday']);
+    activityRepo.getActivities.mockResolvedValue([]);
   });
 
   it('lets the admin remove a member but not a member remove the admin', async () => {

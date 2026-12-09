@@ -3,7 +3,7 @@ import { createTrip } from '../../application/createTrip';
 import { joinTrip } from '../../application/joinTrip';
 import { DateRangePicker } from '../components/DateRangePicker';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { PlacesInput } from '../components/PlacesInput';
 import { PAL, FONT } from '../theme';
 
@@ -28,7 +28,7 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
 
   const inp = {
     width:'100%', padding:'13px 16px', borderRadius:14,
-    border:`1.5px solid ${PAL.line}`, fontSize:15, fontFamily:FONT,
+    border:`1.5px solid ${PAL.line}`, fontSize:16, fontFamily:FONT,
     background:PAL.white, color:PAL.ink, boxSizing:'border-box',
   };
 
@@ -38,7 +38,7 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
     try {
       const id = await createTrip({ name:tripName.trim(), destination:dest.trim(), startDate:dateRange.startDate, endDate:dateRange.endDate }, currentUser);
       onTripReady(id);
-    } catch(e) { setError('No se pudo crear. Intentá de nuevo.'); setLoading(false); }
+    } catch(e) { setError(e.message || 'No se pudo crear. Intentá de nuevo.'); setLoading(false); }
   };
 
   const handleJoin = async () => {
@@ -55,7 +55,7 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
     : <span style={{ fontSize:14, color:PAL.inkSoft }}>{ph}</span>;
 
   if (mode === 'create') return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ padding:'12px 18px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
         <div onClick={() => { setMode(null); setError(null); }} style={{ width:38, height:38, borderRadius:11, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
           <Icon name="back" size={18} color={PAL.ink}/>
@@ -99,11 +99,11 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
           {loading ? 'Creando viaje…' : 'Crear viaje'}
         </div>
       </div>
-    </Phone>
+    </AppScreen>
   );
 
   if (mode === 'join') return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ padding:'12px 18px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
         <div onClick={() => { setMode(null); setError(null); }} style={{ width:38, height:38, borderRadius:11, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
           <Icon name="back" size={18} color={PAL.ink}/>
@@ -130,11 +130,11 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
           {loading ? 'Uniéndome…' : 'Unirme al viaje'}
         </div>
       </div>
-    </Phone>
+    </AppScreen>
   );
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       {onCancel && (
         <div style={{ padding:'12px 18px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
           <div onClick={onCancel} style={{ width:38, height:38, borderRadius:11, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
@@ -168,6 +168,6 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
           </div>
         ))}
       </div>
-    </Phone>
+    </AppScreen>
   );
 };

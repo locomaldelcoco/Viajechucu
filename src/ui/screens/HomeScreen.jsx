@@ -5,9 +5,8 @@ import { tripPermissions } from '../../domain/permissions';
 import { Avatar, AvatarStack } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { InstallBanner } from '../components/InstallBanner';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
-import { Shake } from '../components/Shake';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { TripSwitcherSheet } from '../components/TripSwitcherSheet';
@@ -40,7 +39,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
   }, [currentTrip?.id]);
 
   const tripName    = currentTrip?.name        || 'Mi viaje';
-  const tripDest    = currentTrip?.destination || '';
+  const tripDest    = currentTrip?.destination !== currentTrip?.name ? currentTrip?.destination || '' : '';
 
   const tripDates   = formatTripRange(currentTrip?.startDate, currentTrip?.endDate);
   const memberCount = countMembers(currentTrip);
@@ -58,23 +57,16 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
   }));
 
   return (
-  <Phone>
+  <AppScreen>
+    <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: 20 }}>
     <div style={{
       background: PAL.blue, color: '#fff', padding: '18px 24px 70px',
-      borderRadius: '0 0 28px 28px', position: 'relative', overflow: 'hidden',
+      borderRadius: '0 0 28px 28px', position: 'relative', overflow: 'hidden', zIndex: 0,
     }}>
-      <div style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: '50%', background: PAL.orange, opacity: 0.18 }}/>
+      <div style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: '50%', background: PAL.orange, opacity: 0.18, pointerEvents: 'none', zIndex: -1 }}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
         <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.85, letterSpacing: 0.4, textTransform: 'uppercase' }}>hola, {firstName}</div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Shake>
-            <div style={{ position: 'relative' }}>
-              <Icon name="bell" size={22} color="#fff"/>
-              <div style={{ position: 'absolute', top: -3, right: -3, width: 10, height: 10, borderRadius: '50%', background: PAL.orange, border: '2px solid #1565C0' }}/>
-            </div>
-          </Shake>
-          <Avatar p={{ photoURL: userPhoto, initial: firstName.charAt(0).toUpperCase(), color: PAL.orange }} size={36}/>
-        </div>
+        <Avatar p={{ photoURL: userPhoto, initial: firstName.charAt(0).toUpperCase(), color: PAL.orange }} size={36}/>
       </div>
       <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1.1 }}>Próximos viajes</div>
       <div style={{ fontSize: 14, opacity: 0.85, marginTop: 6 }}>Planificá con tu grupo</div>
@@ -122,19 +114,11 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
           </div>
         </div>
 
-        {/* CTAs */}
-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-          <Tap>
-            <div onClick={() => navigate('plan')} style={{ flex: 1, background: PAL.blue, color: '#fff', borderRadius: 12, padding: '11px 12px', fontWeight: 700, fontSize: 13, textAlign: 'center', cursor: 'pointer' }}>
-              Ver plan del viaje
-            </div>
-          </Tap>
-          <Shake>
-            <div style={{ background: PAL.white, border: `1px solid ${PAL.line}`, borderRadius: 12, padding: '11px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="msg" size={18} color={PAL.ink}/>
-            </div>
-          </Shake>
-        </div>
+        <Tap>
+          <div onClick={() => navigate('plan')} style={{ marginTop: 12, background: PAL.blue, color: '#fff', borderRadius: 12, padding: '12px', fontWeight: 700, fontSize: 14, textAlign: 'center', cursor: 'pointer' }}>
+            Ver plan del viaje
+          </div>
+        </Tap>
       </div>
     </div>
 
@@ -146,7 +130,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
       <div style={{ fontSize: 16, fontWeight: 700 }}>Movimientos del grupo</div>
       <div onClick={() => navigate('plan')} style={{ fontSize: 12, color: PAL.blueDeep, fontWeight: 600, cursor: 'pointer' }}>Ver plan</div>
     </div>
-    <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1, overflow: 'hidden' }}>
+    <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       {recentActs === null ? (
         <div style={{ fontSize: 13, color: PAL.inkSoft, textAlign: 'center', paddingTop: 16 }}>Cargando…</div>
       ) : recentActs.length === 0 ? (
@@ -177,6 +161,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
         </div>
       ))}
     </div>
+    </div>
 
     <TabBar active="home" canPropose={perms.canPropose} onTab={k => {
       if (k === 'plan')  navigate('type-pick');
@@ -194,6 +179,6 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
         onClose={() => setShowSwitcher(false)}
       />
     )}
-  </Phone>
+  </AppScreen>
   );
 };

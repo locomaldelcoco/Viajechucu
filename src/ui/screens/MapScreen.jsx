@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon';
 import { tripPermissions } from '../../domain/permissions';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { TabBar } from '../components/TabBar';
 import { PAL } from '../theme';
 
@@ -11,7 +11,7 @@ export const MapScreen = ({ navigate = () => {}, currentTrip = null, currentUser
     : null;
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       {/* Header */}
       <div style={{ padding:'20px 20px 12px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
         <div style={{ flex:1 }}>
@@ -51,6 +51,6 @@ export const MapScreen = ({ navigate = () => {}, currentTrip = null, currentUser
         if (k === 'group') navigate('group');
         if (k === 'me')    navigate('profile');
       }}/>
-    </Phone>
+    </AppScreen>
   );
 };

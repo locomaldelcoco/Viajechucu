@@ -6,7 +6,7 @@ import { parseTripDate } from '../../domain/tripDates';
 import { planDateChange } from '../../domain/tripDateChange';
 import { DateRangePicker } from '../components/DateRangePicker';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { formatTripRange } from '../format';
 import { PAL } from '../theme';
 
@@ -73,7 +73,7 @@ export const TripDatesScreen = ({ navigate = () => {}, currentTrip = null, curre
   const card = { background:PAL.white, borderRadius:16, border:`1px solid ${PAL.line}`, padding:'13px 15px' };
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ padding:'12px 18px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
         <div onClick={() => navigate('plan')} style={{ width:38, height:38, borderRadius:11, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
           <Icon name="back" size={18} color={PAL.ink}/>
@@ -161,7 +161,7 @@ export const TripDatesScreen = ({ navigate = () => {}, currentTrip = null, curre
                   </div>
                 )}
                 <div style={{ fontSize:12, color:PAL.inkSoft, marginTop:14, marginBottom:6 }}>Escribí <b>{currentTrip.name}</b> para confirmar.</div>
-                <input value={typedName} onChange={e => setTypedName(e.target.value)} placeholder={currentTrip.name} style={{ width:'100%', boxSizing:'border-box', padding:'11px 14px', borderRadius:12, border:`1.5px solid ${PAL.line}`, fontSize:14, fontFamily:'inherit' }}/>
+                <input value={typedName} onChange={e => setTypedName(e.target.value)} placeholder={currentTrip.name} style={{ width:'100%', boxSizing:'border-box', padding:'11px 14px', borderRadius:12, border:`1.5px solid ${PAL.line}`, fontSize:16, fontFamily:'inherit' }}/>
               </>
             )}
             {(() => {
@@ -182,6 +182,6 @@ export const TripDatesScreen = ({ navigate = () => {}, currentTrip = null, curre
           </div>
         </div>
       )}
-    </Phone>
+    </AppScreen>
   );
 };

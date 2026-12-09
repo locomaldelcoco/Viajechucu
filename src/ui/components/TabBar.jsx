@@ -13,7 +13,10 @@ export const TabBar = ({ active = 'plan', onTab = () => {}, canPropose = true })
   return (
     <div style={{
       display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around',
-      padding: '10px 14px 14px', background: PAL.white,
+      // Reaches into the screen's bottom safe-area padding so the bar stays flush with the home indicator.
+      padding: '10px 14px calc(14px + env(safe-area-inset-bottom))',
+      marginBottom: 'calc(-1 * env(safe-area-inset-bottom))',
+      background: PAL.white,
       borderTop: `1px solid ${PAL.line}`, flexShrink: 0,
       position: 'relative', zIndex: 10,
     }}>

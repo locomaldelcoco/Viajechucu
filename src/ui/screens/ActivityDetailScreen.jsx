@@ -6,7 +6,7 @@ import { setAttendance } from '../../application/setAttendance';
 import { deleteActivity } from '../../application/deleteActivity';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
 import { PAL } from '../theme';
@@ -69,20 +69,20 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
   ];
 
   if (!activity.title) return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}>
         <span style={{ color:PAL.inkSoft }}>Sin actividad</span>
       </div>
-    </Phone>
+    </AppScreen>
   );
 
   const headerColor = activity.color || PAL.blue;
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       {/* Header */}
-      <div style={{ background:headerColor, padding:'14px 16px 28px', position:'relative', overflow:'hidden' }}>
-        <div style={{ position:'absolute', right:-30, top:-30, width:120, height:120, borderRadius:'50%', background:'rgba(255,255,255,0.12)', pointerEvents:'none' }}/>
+      <div style={{ background:headerColor, padding:'14px 16px 28px', position:'relative', overflow:'hidden', zIndex:0 }}>
+        <div style={{ position:'absolute', right:-30, top:-30, width:120, height:120, borderRadius:'50%', background:'rgba(255,255,255,0.12)', pointerEvents:'none', zIndex:-1 }}/>
         <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
           <Tap>
             <div onClick={() => navigate('plan')} style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
@@ -235,6 +235,6 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
           </div>
         </div>
       )}
-    </Phone>
+    </AppScreen>
   );
 };

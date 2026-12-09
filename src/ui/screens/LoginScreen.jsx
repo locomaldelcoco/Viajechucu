@@ -2,7 +2,7 @@ import React from 'react';
 import { signInWithGoogle } from '../../data/auth';
 import { Icon } from '../components/Icon';
 import { InstallBanner } from '../components/InstallBanner';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { PAL } from '../theme';
 
 export const LoginScreen = ({ invited = false }) => {
@@ -14,18 +14,20 @@ export const LoginScreen = ({ invited = false }) => {
     setError(null);
     try {
       await signInWithGoogle();
-    } catch (e) {
+    } catch {
       setError('No se pudo iniciar sesión. Intentá de nuevo.');
       setLoading(false);
     }
   };
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
+      {/* Header and features scroll on short screens; the sign-in button stays visible. */}
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <div style={{ background: PAL.blue, padding: '60px 32px 80px', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', background: PAL.orange, opacity: 0.18 }}/>
-        <div style={{ position: 'absolute', left: -40, bottom: -40, width: 160, height: 160, borderRadius: '50%', background: '#fff', opacity: 0.06 }}/>
+      <div style={{ background: PAL.blue, padding: '60px 32px 80px', position: 'relative', overflow: 'hidden', flexShrink: 0, zIndex: 0 }}>
+        <div style={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', background: PAL.orange, opacity: 0.18, pointerEvents: 'none', zIndex: -1 }}/>
+        <div style={{ position: 'absolute', left: -40, bottom: -40, width: 160, height: 160, borderRadius: '50%', background: '#fff', opacity: 0.06, pointerEvents: 'none', zIndex: -1 }}/>
         <div style={{ width: 72, height: 72, borderRadius: 22, overflow: 'hidden', marginBottom: 24, boxShadow: '0 8px 24px rgba(0,0,0,0.18)', flexShrink: 0 }}>
           <img src="https://github.com/locomaldelcoco.png" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
         </div>
@@ -35,7 +37,7 @@ export const LoginScreen = ({ invited = false }) => {
       </div>
 
       {/* Features */}
-      <div style={{ flex: 1, padding: '36px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div style={{ flex: '1 0 auto', padding: '36px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
         {[
           { icon: 'calendar', text: 'Armá el itinerario entre todos' },
           { icon: 'heart',    text: 'Votá las actividades del grupo' },
@@ -48,6 +50,8 @@ export const LoginScreen = ({ invited = false }) => {
             <span style={{ fontSize: 14, color: PAL.inkSoft, fontWeight: 500 }}>{f.text}</span>
           </div>
         ))}
+      </div>
+
       </div>
 
       {/* Login button */}
@@ -85,6 +89,6 @@ export const LoginScreen = ({ invited = false }) => {
           Al continuar aceptás que tus datos se<br/>usen para planificar viajes con tu grupo.
         </div>
       </div>
-    </Phone>
+    </AppScreen>
   );
 };

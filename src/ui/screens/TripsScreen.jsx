@@ -1,7 +1,7 @@
 import React from 'react';
 import { groupTripsByStatus, memberCount } from '../../domain/trip';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { formatTripRange } from '../format';
 import { PAL } from '../theme';
 
@@ -23,7 +23,7 @@ export const TripsScreen = ({ navigate = () => {}, trips = [], currentTripId = n
   };
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       <div style={{ padding:'12px 18px', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
         <div onClick={() => navigate('home')} style={{ width:38, height:38, borderRadius:11, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
           <Icon name="back" size={18} color={PAL.ink}/>
@@ -78,6 +78,6 @@ export const TripsScreen = ({ navigate = () => {}, trips = [], currentTripId = n
           Crear o unirme a un viaje
         </div>
       </div>
-    </Phone>
+    </AppScreen>
   );
 };

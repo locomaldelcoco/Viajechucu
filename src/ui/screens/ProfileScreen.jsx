@@ -5,7 +5,7 @@ import { leaveTrip, LEAVE_BLOCK_MESSAGE } from '../../application/leaveTrip';
 import { leaveBlockReason, LEAVE_BLOCK, tripPermissions } from '../../domain/permissions';
 import { memberCount as countMembers, nextAdminAfterLeave } from '../../domain/trip';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { PAL } from '../theme';
@@ -14,7 +14,6 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
   const displayName = currentUser?.displayName || 'Viajero';
   const photoURL    = currentUser?.photoURL    || null;
   const initial     = displayName.charAt(0).toUpperCase();
-  const [notifs, setNotifs]               = React.useState(true);
   const [activityCount, setActivityCount] = React.useState(null);
   const [confirmLeave, setConfirmLeave]   = React.useState(false);
   const [leaving, setLeaving]             = React.useState(false);
@@ -44,14 +43,8 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
     }
   };
 
-  const Toggle = ({ on, onToggle }) => (
-    <div onClick={onToggle} style={{ width: 44, height: 26, borderRadius: 100, background: on ? PAL.blue : PAL.line, position: 'relative', cursor: 'pointer', flexShrink: 0, transition: 'background 0.2s' }}>
-      <div style={{ position: 'absolute', left: on ? 20 : 2, top: 3, width: 20, height: 20, borderRadius: '50%', background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}/>
-    </div>
-  );
-
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       {/* Portada + avatar superpuesto */}
       <div style={{ position: 'relative', flexShrink: 0, marginBottom: 48 }}>
         <div style={{ height: 130, background: `linear-gradient(135deg, ${PAL.blueDeep}, ${PAL.blue})`, position: 'relative', overflow: 'hidden' }}>
@@ -70,16 +63,9 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
       </div>
 
       {/* Nombre */}
-      <div style={{ padding: '0 24px 0', flexShrink: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <div>
-          <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>{displayName}</div>
-          <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{currentUser?.email || ''}</div>
-        </div>
-        <Tap>
-          <div onClick={() => fbSignOut()} style={{ marginTop: 4, padding: '6px 12px', borderRadius: 10, background: PAL.bg, border: `1px solid ${PAL.line}`, fontSize: 12, fontWeight: 700, color: PAL.inkSoft, cursor: 'pointer' }}>
-            Salir
-          </div>
-        </Tap>
+      <div style={{ padding: '0 24px 0', flexShrink: 0 }}>
+        <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>{displayName}</div>
+        <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{currentUser?.email || ''}</div>
       </div>
 
       {/* Contenido */}
@@ -102,17 +88,10 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
           </div>
         )}
 
-        {/* Ajustes */}
+        {/* Cuenta */}
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Ajustes</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Cuenta</div>
           <div style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', borderBottom: `1px solid ${PAL.line}` }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.blueSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Icon name="bell" size={17} color={PAL.blue}/>
-              </div>
-              <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>Notificaciones</span>
-              <Toggle on={notifs} onToggle={() => setNotifs(v => !v)}/>
-            </div>
             <Tap>
               <div onClick={() => fbSignOut()} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', cursor: 'pointer' }}>
                 <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -205,6 +184,6 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
         if (k === 'group') navigate('group');
         if (k === 'map')   navigate('map');
       }}/>
-    </Phone>
+    </AppScreen>
   );
 };

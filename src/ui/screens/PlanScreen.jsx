@@ -7,7 +7,7 @@ import { deleteActivity } from '../../application/deleteActivity';
 import { getTripDays } from '../../domain/tripDates';
 import { Avatar, AvatarStack } from '../components/Avatar';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
@@ -68,7 +68,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
   };
 
   return (
-    <Phone bg={PAL.bg}>
+    <AppScreen bg={PAL.bg}>
       {/* Top bar */}
       <div style={{ padding:'10px 16px', display:'flex', alignItems:'center', gap:8 }}>
         <Tap>
@@ -226,6 +226,6 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
           </div>
         </Tap>}
       </div>
-    </Phone>
+    </AppScreen>
   );
 };

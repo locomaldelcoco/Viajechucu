@@ -1,11 +1,11 @@
 import React from 'react';
 import { Icon } from '../components/Icon';
-import { Phone } from '../components/Phone';
+import { AppScreen } from '../components/AppScreen';
 import { Tap } from '../components/Tap';
 import { PAL } from '../theme';
 
 export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) => {
-  const [selected, setSelected] = React.useState('hike');
+  const [selected, setSelected] = React.useState(null);
   const types = [
     { k: 'food', label: 'Comida', icon: 'food', color: PAL.orange },
     { k: 'hike', label: 'Excursión', icon: 'hike', color: PAL.blue },
@@ -15,10 +15,10 @@ export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) 
     { k: 'star', label: 'Otra', icon: 'star', color: PAL.blue },
   ];
   return (
-    <Phone bg={PAL.blueDeep} statusDark navDark>
+    <AppScreen bg={PAL.blueDeep}>
       {/* dimmed plan peeks through */}
       <div style={{ flex: 1, opacity: 0.22, padding: '18px 20px', color: '#fff' }}>
-        <div style={{ fontSize: 11, opacity: 0.7, fontWeight: 700, letterSpacing: 0.4 }}>PATAGONIA · VERANO</div>
+        <div style={{ fontSize: 11, opacity: 0.7, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase' }}>{currentTrip?.name}</div>
         <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>Plan del viaje</div>
         <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {[1,2,3].map(i => <div key={i} style={{ height: 78, background: 'rgba(255,255,255,0.12)', borderRadius: 14 }}/>)}
@@ -34,14 +34,11 @@ export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) 
         <div style={{ width: 44, height: 5, borderRadius: 3, background: PAL.line, margin: '0 auto 16px' }}/>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: -0.3 }}>Proponer actividad</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ fontSize: 11, color: PAL.inkSoft, fontWeight: 600 }}>1 / 3</div>
-            <Tap>
-              <div onClick={() => navigate('plan')} style={{ width: 32, height: 32, borderRadius: 10, background: PAL.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <Icon name="cross" size={16} color="#fff" stroke={2.4}/>
-              </div>
-            </Tap>
-          </div>
+          <Tap>
+            <div onClick={() => navigate('plan')} style={{ width: 32, height: 32, borderRadius: 10, background: PAL.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <Icon name="cross" size={16} color="#fff" stroke={2.4}/>
+            </div>
+          </Tap>
         </div>
         <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 4, marginBottom: 16 }}>
           ¿Qué querés sumar al plan del grupo?
@@ -79,6 +76,6 @@ export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) 
           </div>
         )}
       </div>
-    </Phone>
+    </AppScreen>
   );
 };

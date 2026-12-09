@@ -18,7 +18,7 @@ export const PlacesInput = ({ value, onChange, placeholder, inputStyle }) => {
         const res  = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&accept-language=es`);
         const data = await res.json();
         setResults(data.map(r => r.display_name.split(',').slice(0, 2).join(',').trim()));
-      } catch(_) {} finally { setBusy(false); }
+      } catch { /* no suggestions */ } finally { setBusy(false); }
     }, 500);
   };
 

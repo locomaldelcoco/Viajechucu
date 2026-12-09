@@ -63,16 +63,9 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
       </div>
 
       {/* Nombre */}
-      <div style={{ padding: '0 24px 0', flexShrink: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <div>
-          <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>{displayName}</div>
-          <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{currentUser?.email || ''}</div>
-        </div>
-        <Tap>
-          <div onClick={() => fbSignOut()} style={{ marginTop: 4, padding: '6px 12px', borderRadius: 10, background: PAL.bg, border: `1px solid ${PAL.line}`, fontSize: 12, fontWeight: 700, color: PAL.inkSoft, cursor: 'pointer' }}>
-            Salir
-          </div>
-        </Tap>
+      <div style={{ padding: '0 24px 0', flexShrink: 0 }}>
+        <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>{displayName}</div>
+        <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{currentUser?.email || ''}</div>
       </div>
 
       {/* Contenido */}

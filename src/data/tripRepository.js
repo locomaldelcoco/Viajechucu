@@ -1,6 +1,7 @@
 import { FB_DB, FieldValue } from './firebase';
 
-const trips = () => FB_DB.collection('trips');
+const trips   = () => FB_DB.collection('trips');
+const invites = () => FB_DB.collection('invites');
 
 const toDate = ts => ts?.toDate?.() ?? null;
 
@@ -30,23 +31,36 @@ function newMember(user, role) {
 
 export async function insertTrip(data, user) {
   const ref = trips().doc();
-  await ref.set({
+  const inviteCode = generateInviteCode();
+  const batch = FB_DB.batch();
+  batch.set(ref, {
     name:        data.name,
     destination: data.destination || data.name,
     startDate:   data.startDate   || '',
     endDate:     data.endDate     || '',
     createdBy:   user.uid,
     createdAt:   FieldValue.serverTimestamp(),
-    inviteCode:  generateInviteCode(),
+    inviteCode,
     memberIds:   [user.uid],
     members:     { [user.uid]: newMember(user, 'admin') },
   });
+  batch.set(invites().doc(inviteCode), { tripId: ref.id });
+  await batch.commit();
   return ref.id;
 }
 
+// Codes live in invites/{code} because security rules cannot allow searching trips by code
+// without also allowing anyone to list every trip.
 export async function findTripByInviteCode(code) {
-  const snap = await trips().where('inviteCode', '==', code.toUpperCase().trim()).limit(1).get();
-  return snap.empty ? null : toTrip(snap.docs[0]);
+  const invite = await invites().doc(code.toUpperCase().trim()).get();
+  return invite.exists ? getTrip(invite.data().tripId) : null;
+}
+
+// Trips created before invites/{code} existed get their entry the first time a member loads them.
+export async function ensureInviteIndexed(trip) {
+  if (!trip.inviteCode) return;
+  const ref = invites().doc(trip.inviteCode);
+  if (!(await ref.get()).exists) await ref.set({ tripId: trip.id });
 }
 
 export async function addMember(tripId, user) {

@@ -14,7 +14,6 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
   const displayName = currentUser?.displayName || 'Viajero';
   const photoURL    = currentUser?.photoURL    || null;
   const initial     = displayName.charAt(0).toUpperCase();
-  const [notifs, setNotifs]               = React.useState(true);
   const [activityCount, setActivityCount] = React.useState(null);
   const [confirmLeave, setConfirmLeave]   = React.useState(false);
   const [leaving, setLeaving]             = React.useState(false);
@@ -43,12 +42,6 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
       setLeaving(false);
     }
   };
-
-  const Toggle = ({ on, onToggle }) => (
-    <div onClick={onToggle} style={{ width: 44, height: 26, borderRadius: 100, background: on ? PAL.blue : PAL.line, position: 'relative', cursor: 'pointer', flexShrink: 0, transition: 'background 0.2s' }}>
-      <div style={{ position: 'absolute', left: on ? 20 : 2, top: 3, width: 20, height: 20, borderRadius: '50%', background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}/>
-    </div>
-  );
 
   return (
     <AppScreen bg={PAL.bg}>
@@ -102,17 +95,10 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
           </div>
         )}
 
-        {/* Ajustes */}
+        {/* Cuenta */}
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Ajustes</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Cuenta</div>
           <div style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', borderBottom: `1px solid ${PAL.line}` }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.blueSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Icon name="bell" size={17} color={PAL.blue}/>
-              </div>
-              <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>Notificaciones</span>
-              <Toggle on={notifs} onToggle={() => setNotifs(v => !v)}/>
-            </div>
             <Tap>
               <div onClick={() => fbSignOut()} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', cursor: 'pointer' }}>
                 <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>

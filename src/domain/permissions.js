@@ -1,16 +1,13 @@
-import { isAdmin, isFinished, isMember, memberCount } from './trip';
+import { isAdmin, isFinished, isMember } from './trip';
 
 export const LEAVE_BLOCK = {
   NOT_MEMBER: 'not-member',
   FINISHED:   'finished',
-  ONLY_ADMIN: 'only-admin',
 };
 
 export function leaveBlockReason(trip, uid, today = new Date()) {
   if (!isMember(trip, uid))   return LEAVE_BLOCK.NOT_MEMBER;
   if (isFinished(trip, today)) return LEAVE_BLOCK.FINISHED;
-  // Until admin transfer exists (RF-04.9), the admin stays while others remain.
-  if (isAdmin(trip, uid) && memberCount(trip) > 1) return LEAVE_BLOCK.ONLY_ADMIN;
   return null;
 }
 
@@ -20,6 +17,7 @@ export function tripPermissions(trip, uid, today = new Date()) {
   const admin  = isAdmin(trip, uid);
   const open   = member && !isFinished(trip, today);
   const ownsOrAdmin = activity => admin || activity?.proposer?.uid === uid;
+  const manages = memberUid => open && admin && memberUid !== uid && isMember(trip, memberUid);
 
   return {
     canView:           member,
@@ -28,7 +26,8 @@ export function tripPermissions(trip, uid, today = new Date()) {
     canRsvp:           open,
     canShareInvite:    open,
     canEditTripInfo:   open && admin,
-    canRemoveMember:   memberUid => open && admin && memberUid !== uid && isMember(trip, memberUid),
+    canRemoveMember:   memberUid => manages(memberUid),
+    canMakeAdmin:      memberUid => manages(memberUid) && !isAdmin(trip, memberUid),
     canEditActivity:   activity => open && ownsOrAdmin(activity),
     canDeleteActivity: activity => open && ownsOrAdmin(activity),
     canLeave:          leaveBlockReason(trip, uid, today) === null,

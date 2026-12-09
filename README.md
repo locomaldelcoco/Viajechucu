@@ -74,7 +74,23 @@ npm install
 npm run dev      # servidor local con recarga automática
 npm run build    # genera dist/ para producción
 npm test         # tests de las reglas de negocio
+npm run test:rules   # tests de las reglas de seguridad de Firestore (requiere Java)
 ```
+
+Para probar la app entera sin tocar la base real, con los emuladores de Firebase:
+
+```bash
+npx firebase-tools emulators:start --only firestore,auth --project viajechucu
+VITE_FIREBASE_EMULATORS=true npm run dev
+```
+
+En modo emulador, la consola del navegador ofrece `__signInAsTestUser('ana', 'Ana')` para entrar sin la ventana de Google.
+
+## Seguridad
+
+Las reglas de `firestore.rules` replican en la base de datos los permisos del dominio (`src/domain/permissions.js`), así se cumplen aunque alguien escriba en Firestore sin pasar por la app. Se publican desde Firebase Console → Firestore → Reglas, pegando el contenido del archivo.
+
+Los códigos de invitación viven en `invites/{código}`: las reglas no pueden permitir buscar viajes por código sin permitir listarlos todos.
 
 ### Decisiones técnicas destacadas
 

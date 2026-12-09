@@ -2,10 +2,9 @@ import React from 'react';
 import { Icon } from './Icon';
 import { PAL } from '../theme';
 
-export const DateRangePicker = ({ startDate, endDate, onChange }) => {
+// minDate: first selectable day (defaults to today). fixedStart: the start can't change; taps set the end.
+export const DateRangePicker = ({ startDate, endDate, onChange, minDate = null, fixedStart = null }) => {
   const now = new Date();
-  const [yr, setYr]  = React.useState(now.getFullYear());
-  const [mo, setMo]  = React.useState(now.getMonth());
 
   const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const fmt = (d) => {
@@ -21,6 +20,10 @@ export const DateRangePicker = ({ startDate, endDate, onChange }) => {
 
   const startD = parse(startDate);
   const endD   = parse(endDate);
+  const firstMonth = startD && startD > now ? startD : now;
+  const [yr, setYr]  = React.useState(firstMonth.getFullYear());
+  const [mo, setMo]  = React.useState(firstMonth.getMonth());
+  const min = minDate || now;
 
   const days   = new Date(yr, mo+1, 0).getDate();
   // Monday-first: (getDay()+6)%7
@@ -32,11 +35,15 @@ export const DateRangePicker = ({ startDate, endDate, onChange }) => {
   const isStart  = (d) => startD && dateOf(d).toDateString() === startD.toDateString();
   const isEnd    = (d) => endD   && dateOf(d).toDateString() === endD.toDateString();
   const inRange  = (d) => startD && endD && dateOf(d) > startD && dateOf(d) < endD;
-  const isPast   = (d) => dateOf(d) < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const isPast   = (d) => dateOf(d) < new Date(min.getFullYear(), min.getMonth(), min.getDate());
 
   const handleDay = (d) => {
     if (isPast(d)) return;
     const clicked = dateOf(d);
+    if (fixedStart) {
+      if (clicked >= parse(fixedStart)) onChange({ startDate: fixedStart, endDate: fmt(clicked) });
+      return;
+    }
     if (!startD || (startD && endD)) {
       onChange({ startDate: fmt(clicked), endDate: '' });
     } else {

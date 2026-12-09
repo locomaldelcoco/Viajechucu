@@ -17,6 +17,7 @@ import { GroupScreen } from '../ui/screens/GroupScreen';
 import { ActivityDetailScreen } from '../ui/screens/ActivityDetailScreen';
 import { MapScreen } from '../ui/screens/MapScreen';
 import { TripsScreen } from '../ui/screens/TripsScreen';
+import { TripDatesScreen } from '../ui/screens/TripDatesScreen';
 
 const shell = { minHeight:'100dvh', background:'#1b2030', display:'flex', alignItems:'center', justifyContent:'center' };
 
@@ -145,13 +146,14 @@ export const App = () => {
 
   const views = {
     home:              <HomeScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} trips={trips} onSelectTrip={onSelectTrip} />,
-    plan:              <PlanScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
+    plan:              <PlanScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} />,
+    'trip-dates':      <TripDatesScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'type-pick':       <ActivityTypeScreen navigate={navigate} currentTrip={currentTrip} />,
     form:              <ActivityFormScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
     profile:           <ProfileScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onLeaveTrip={onLeaveTrip} />,
     group:             <GroupScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onTripUpdate={onTripUpdate} />,
     'activity-detail': <ActivityDetailScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
-    map:               <MapScreen navigate={navigate} currentTrip={currentTrip} />,
+    map:               <MapScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} />,
     trips:             <TripsScreen navigate={navigate} trips={trips} currentTripId={currentTrip.id} onSelectTrip={onSelectTrip} />,
     'new-trip':        <NewTripScreen currentUser={authUser} onTripReady={onTripReady} invite={inviteError}
                          onCancel={() => { setInviteError(null); navigate('trips'); }} />,

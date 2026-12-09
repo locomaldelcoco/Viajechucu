@@ -2,7 +2,7 @@ import { Icon } from './Icon';
 import { Tap } from './Tap';
 import { PAL } from '../theme';
 
-export const TabBar = ({ active = 'plan', onTab = () => {} }) => {
+export const TabBar = ({ active = 'plan', onTab = () => {}, canPropose = true }) => {
   const tabs = [
     { k: 'home', label: 'Inicio', icon: 'home' },
     { k: 'map', label: 'Mapa', icon: 'map' },
@@ -21,11 +21,11 @@ export const TabBar = ({ active = 'plan', onTab = () => {} }) => {
         const isA = t.k === active;
         if (t.fab) return (
           <Tap key={t.k}>
-            <div onClick={() => onTab(t.k)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: -22, cursor: 'pointer' }}>
-              <div style={{ width: 54, height: 54, borderRadius: 18, background: PAL.orange, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 20px -4px rgba(255,107,53,0.5), 0 4px 8px rgba(255,107,53,0.25)', color: '#fff' }}>
+            <div onClick={canPropose ? () => onTab(t.k) : undefined} aria-disabled={!canPropose} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: -22, cursor: canPropose ? 'pointer' : 'default' }}>
+              <div style={{ width: 54, height: 54, borderRadius: 18, background: canPropose ? PAL.orange : PAL.line, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: canPropose ? '0 10px 20px -4px rgba(255,107,53,0.5), 0 4px 8px rgba(255,107,53,0.25)' : 'none', color: '#fff' }}>
                 <Icon name="plus" size={26} color="#fff" stroke={2.4}/>
               </div>
-              <span style={{ fontSize: 10, fontWeight: 600, color: PAL.orangeInk, letterSpacing: 0.2 }}>{t.label}</span>
+              <span style={{ fontSize: 10, fontWeight: 600, color: canPropose ? PAL.orangeInk : PAL.inkSoft, letterSpacing: 0.2 }}>{t.label}</span>
             </div>
           </Tap>
         );

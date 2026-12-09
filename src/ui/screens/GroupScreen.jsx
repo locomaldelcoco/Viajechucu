@@ -1,13 +1,17 @@
 import React from 'react';
-import { isAdmin as isTripAdmin } from '../../domain/trip';
+import { tripPermissions } from '../../domain/permissions';
 import { removeMember } from '../../application/removeMember';
+import { makeAdmin } from '../../application/makeAdmin';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
+import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { shareInviteLink } from '../inviteLink';
 import { PAL } from '../theme';
+
+const ROLE_LABEL = { admin: 'Admin', member: 'Miembro' };
 
 export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, onTripUpdate = () => {} }) => {
   const COLORS = ['#FF6B35','#1FA2D8','#F4B941','#2E9E6A','#9C6FDE','#E94B7D'];
@@ -16,19 +20,23 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
     initial: m.name.charAt(0).toUpperCase(), color: COLORS[i % COLORS.length],
     role: m.role, me: uid === currentUser?.uid,
   }));
-  const isAdmin = isTripAdmin(currentTrip, currentUser?.uid);
+  const perms = tripPermissions(currentTrip, currentUser?.uid);
   const [copied,   setCopied]   = React.useState(false);
   const [linkCopied, setLinkCopied] = React.useState(false);
-  const [removing, setRemoving] = React.useState(null);
-  const [removing2, setRemoving2] = React.useState(false);
+  const [confirm, setConfirm] = React.useState(null); // { uid, action: 'remove' | 'admin' }
+  const [busy, setBusy]       = React.useState(false);
+  const [actionError, setActionError] = React.useState(null);
 
-  const handleRemove = async (uid) => {
-    setRemoving2(true);
+  const runConfirmed = async () => {
+    setBusy(true);
+    setActionError(null);
     try {
-      onTripUpdate(await removeMember(currentTrip, currentUser.uid, uid));
+      const action = confirm.action === 'admin' ? makeAdmin : removeMember;
+      onTripUpdate(await action(currentTrip, currentUser.uid, confirm.uid));
+      setConfirm(null);
     } catch (e) {
-      console.error('Remove member error:', e);
-    } finally { setRemoving(null); setRemoving2(false); }
+      setActionError(e.message || 'No se pudo completar la acción.');
+    } finally { setBusy(false); }
   };
 
   const handleCopy = () => {
@@ -69,7 +77,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
           <div style={{ background:PAL.white, borderRadius:16, border:`1px solid ${PAL.line}`, overflow:'hidden' }}>
             {members.map((m, i) => (
               <div key={m.id}>
-                <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', borderBottom: removing === m.id ? 'none' : (i < members.length-1 ? `1px solid ${PAL.line}` : 'none') }}>
+                <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', borderBottom: confirm?.uid === m.id ? 'none' : (i < members.length-1 ? `1px solid ${PAL.line}` : 'none') }}>
                   <div style={{ position:'relative', flexShrink:0 }}>
                     <Avatar p={m} size={44}/>
                     <div style={{ position:'absolute', bottom:0, right:0, width:12, height:12, borderRadius:'50%', background: m.role==='admin' ? PAL.orange : PAL.green, border:`2px solid #fff` }}/>
@@ -79,34 +87,46 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
                       <span style={{ fontSize:14, fontWeight:700 }}>{m.name}</span>
                       {m.me && <span style={{ fontSize:10, color:PAL.inkSoft }}>(vos)</span>}
                     </div>
-                    <span style={{ fontSize:11, fontWeight:600, color: m.role==='admin' ? PAL.orangeInk : PAL.inkSoft, textTransform:'capitalize' }}>{m.role}</span>
+                    <span style={{ fontSize:11, fontWeight:600, color: m.role==='admin' ? PAL.orangeInk : PAL.inkSoft }}>{ROLE_LABEL[m.role] || m.role}</span>
                   </div>
-                  {isAdmin && !m.me && (
-                    removing === m.id ? (
-                      <div style={{ display:'flex', gap:6 }}>
-                        <div onClick={() => handleRemove(m.id)} style={{ padding:'5px 10px', borderRadius:8, background:PAL.red, color:'#fff', fontSize:11, fontWeight:700, cursor:'pointer', opacity: removing2 ? 0.6 : 1 }}>
-                          {removing2 ? '…' : 'Eliminar'}
-                        </div>
-                        <div onClick={() => setRemoving(null)} style={{ padding:'5px 10px', borderRadius:8, background:PAL.bg, border:`1px solid ${PAL.line}`, fontSize:11, fontWeight:700, cursor:'pointer' }}>No</div>
-                      </div>
-                    ) : (
-                      <div onClick={() => setRemoving(m.id)} style={{ width:32, height:32, borderRadius:9, background:'#FBE5E5', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-                        <Icon name="trash" size={15} color={PAL.red}/>
-                      </div>
-                    )
+                  {confirm?.uid !== m.id && perms.canMakeAdmin(m.id) && (
+                    <div onClick={() => { setConfirm({ uid: m.id, action: 'admin' }); setActionError(null); }} style={{ padding:'6px 10px', borderRadius:9, background:PAL.blueSoft, color:PAL.blueDeep, fontSize:11, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
+                      Hacer admin
+                    </div>
+                  )}
+                  {confirm?.uid !== m.id && perms.canRemoveMember(m.id) && (
+                    <div onClick={() => { setConfirm({ uid: m.id, action: 'remove' }); setActionError(null); }} style={{ width:32, height:32, borderRadius:9, background:'#FBE5E5', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+                      <Icon name="trash" size={15} color={PAL.red}/>
+                    </div>
                   )}
                 </div>
-                {removing === m.id && (
-                  <div style={{ padding:'8px 16px 12px', background:'#FBE5E5' }}>
-                    <span style={{ fontSize:12, color:PAL.red, fontWeight:600 }}>¿Eliminar a {m.name} del grupo?</span>
-                  </div>
-                )}
+                {confirm?.uid === m.id && (() => {
+                  const isAdminAction = confirm.action === 'admin';
+                  const tone = isAdminAction ? PAL.blue : PAL.red;
+                  return (
+                    <div style={{ padding:'10px 16px 12px', background: isAdminAction ? PAL.blueSoft : '#FBE5E5', borderBottom: i < members.length-1 ? `1px solid ${PAL.line}` : 'none' }}>
+                      <div style={{ fontSize:12, color:tone, fontWeight:700 }}>
+                        {isAdminAction ? `¿Hacer admin a ${m.name}?` : `¿Eliminar a ${m.name} del grupo?`}
+                      </div>
+                      {isAdminAction && (
+                        <div style={{ fontSize:11, color:PAL.inkSoft, marginTop:2 }}>Va a poder editar el viaje, sus actividades y gestionar el grupo.</div>
+                      )}
+                      {actionError && <div style={{ fontSize:11, color:PAL.red, fontWeight:600, marginTop:6 }}>{actionError}</div>}
+                      <div style={{ display:'flex', gap:6, marginTop:8 }}>
+                        <div onClick={busy ? undefined : runConfirmed} style={{ padding:'6px 14px', borderRadius:8, background:tone, color:'#fff', fontSize:12, fontWeight:700, cursor:'pointer', opacity: busy ? 0.6 : 1 }}>
+                          {busy ? '…' : isAdminAction ? 'Sí, hacer admin' : 'Eliminar'}
+                        </div>
+                        <div onClick={() => setConfirm(null)} style={{ padding:'6px 14px', borderRadius:8, background:PAL.white, border:`1px solid ${PAL.line}`, fontSize:12, fontWeight:700, cursor:'pointer' }}>Cancelar</div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>
         </div>
 
-        <div>
+        {!perms.canShareInvite ? <ReadOnlyBanner/> : <div>
             <div style={{ fontSize:11, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.7, marginBottom:10 }}>Invitar al grupo</div>
             <div style={{ background:PAL.white, borderRadius:16, border:`1px solid ${PAL.line}`, padding:'14px 16px' }}>
               <div style={{ fontSize:12, color:PAL.inkSoft, marginBottom:12 }}>Compartí el link o el código. Para unirse, la otra persona tiene que iniciar sesión con Google.</div>
@@ -131,10 +151,10 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
                 </Tap>
               </div>
             </div>
-        </div>
+        </div>}
       </div>
 
-      <TabBar active="group" onTab={k => {
+      <TabBar active="group" canPropose={perms.canPropose} onTab={k => {
         if (k === 'home')  navigate('home');
         if (k === 'plan')  navigate('type-pick');
         if (k === 'me')    navigate('profile');

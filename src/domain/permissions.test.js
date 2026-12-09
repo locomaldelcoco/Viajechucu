@@ -49,6 +49,29 @@ describe('tripPermissions on an open trip', () => {
   }
 });
 
+describe('canMakeAdmin', () => {
+  const t = trip('planned', { admin: { role: 'admin' }, ana: { role: 'member' }, co: { role: 'admin' } });
+
+  it('lets an admin promote a member', () => {
+    expect(tripPermissions(t, 'admin', today).canMakeAdmin('ana')).toBe(true);
+  });
+
+  it('does not promote someone who is already admin, oneself or a stranger', () => {
+    const p = tripPermissions(t, 'admin', today);
+    expect(p.canMakeAdmin('co')).toBe(false);
+    expect(p.canMakeAdmin('admin')).toBe(false);
+    expect(p.canMakeAdmin('stranger')).toBe(false);
+  });
+
+  it('does not let a member promote anyone', () => {
+    expect(tripPermissions(t, 'ana', today).canMakeAdmin('ana')).toBe(false);
+  });
+
+  it('is not allowed on a finished trip', () => {
+    expect(tripPermissions(trip('finished', t.members), 'admin', today).canMakeAdmin('ana')).toBe(false);
+  });
+});
+
 describe('tripPermissions on a finished trip (RN-04)', () => {
   it('is read-only, even for the admin', () => {
     for (const uid of ['admin', 'ana']) {
@@ -82,8 +105,8 @@ describe('leaveBlockReason', () => {
     expect(leaveBlockReason(trip('planned', { admin: { role: 'admin' } }), 'admin', today)).toBeNull();
   });
 
-  it('keeps the admin while others remain', () => {
-    expect(leaveBlockReason(trip('planned'), 'admin', today)).toBe(LEAVE_BLOCK.ONLY_ADMIN);
+  it('lets the admin leave even while others remain (RF-04.5)', () => {
+    expect(leaveBlockReason(trip('planned'), 'admin', today)).toBeNull();
   });
 
   it('blocks leaving a finished trip', () => {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { isAdmin as isTripAdmin, memberCount as countMembers } from '../../domain/trip';
+import { memberCount as countMembers } from '../../domain/trip';
+import { tripPermissions } from '../../domain/permissions';
 import { voteActivity } from '../../application/voteActivity';
 import { setAttendance } from '../../application/setAttendance';
 import { deleteActivity } from '../../application/deleteActivity';
@@ -16,7 +17,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const [deleting, setDeleting]       = React.useState(false);
 
-  const isAdmin   = isTripAdmin(currentTrip, currentUser?.uid);
+  const perms     = tripPermissions(currentTrip, currentUser?.uid);
   const myVote    = !!(localVotes[currentUser?.uid]);
   const voteCount = Object.keys(localVotes).length;
   const memberCount = countMembers(currentTrip);
@@ -81,7 +82,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
     <Phone bg={PAL.bg}>
       {/* Header */}
       <div style={{ background:headerColor, padding:'14px 16px 28px', position:'relative', overflow:'hidden' }}>
-        <div style={{ position:'absolute', right:-30, top:-30, width:120, height:120, borderRadius:'50%', background:'rgba(255,255,255,0.12)' }}/>
+        <div style={{ position:'absolute', right:-30, top:-30, width:120, height:120, borderRadius:'50%', background:'rgba(255,255,255,0.12)', pointerEvents:'none' }}/>
         <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
           <Tap>
             <div onClick={() => navigate('plan')} style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
@@ -89,7 +90,15 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
             </div>
           </Tap>
           <div style={{ flex:1 }}/>
-          {isAdmin && (
+          {perms.canEditActivity(activity) && (
+            <div
+              onClick={() => navigate('form', { activity: { ...activity, votes: localVotes, rsvp: { ...(activity.rsvp || {}), [currentUser.uid]: rsvp } } })}
+              style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}
+            >
+              <Icon name="edit" size={17} color="#fff"/>
+            </div>
+          )}
+          {perms.canDeleteActivity(activity) && (
             <div onClick={() => setConfirmDelete(true)} style={{ width:36, height:36, borderRadius:10, background:'rgba(255,255,255,0.22)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
               <Icon name="trash" size={17} color="#fff"/>
             </div>
@@ -165,12 +174,14 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
               <div style={{ height:'100%', width:`${memberCount > 0 ? (voteCount/memberCount)*100 : 0}%`, background:myVote ? PAL.red : PAL.orange, borderRadius:4, transition:'width 0.3s' }}/>
             </div>
             <span style={{ fontSize:13, fontWeight:700, color: myVote ? PAL.red : PAL.ink, minWidth:32 }}>{voteCount}/{memberCount}</span>
-            <Tap>
-              <div onClick={handleVote} style={{ display:'flex', alignItems:'center', gap:6, background: myVote ? '#FBE5E5' : PAL.orangeSoft, padding:'8px 14px', borderRadius:10, cursor:'pointer' }}>
-                <Icon name="heart" size={17} color={myVote ? PAL.red : PAL.orange} stroke={myVote ? 2.5 : 1.8}/>
-                <span style={{ fontSize:13, fontWeight:700, color: myVote ? PAL.red : PAL.orangeInk }}>{myVote ? 'Votado' : 'Votar'}</span>
-              </div>
-            </Tap>
+            {perms.canVote && (
+              <Tap>
+                <div onClick={handleVote} style={{ display:'flex', alignItems:'center', gap:6, background: myVote ? '#FBE5E5' : PAL.orangeSoft, padding:'8px 14px', borderRadius:10, cursor:'pointer' }}>
+                  <Icon name="heart" size={17} color={myVote ? PAL.red : PAL.orange} stroke={myVote ? 2.5 : 1.8}/>
+                  <span style={{ fontSize:13, fontWeight:700, color: myVote ? PAL.red : PAL.orangeInk }}>{myVote ? 'Votado' : 'Votar'}</span>
+                </div>
+              </Tap>
+            )}
           </div>
           {voters.length > 0 && (
             <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
@@ -187,15 +198,18 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
 
       {/* RSVP bar */}
       <div style={{ padding:'10px 18px 14px', background:PAL.white, borderTop:`1px solid ${PAL.line}`, flexShrink:0 }}>
-        <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:700, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>Tu confirmación</div>
+        <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:700, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>
+          Tu confirmación{!perms.canRsvp && ' · viaje finalizado'}
+        </div>
         <div style={{ display:'flex', gap:8 }}>
           {rsvpOpts.map(o => {
             const active = rsvp === o.k;
             return (
               <Tap key={o.k}>
-                <div onClick={() => handleRsvp(o.k)} style={{
+                <div onClick={perms.canRsvp ? () => handleRsvp(o.k) : undefined} style={{
                   flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:5,
-                  padding:'10px 6px', borderRadius:14, cursor:'pointer', transition:'all 0.15s',
+                  padding:'10px 6px', borderRadius:14, cursor: perms.canRsvp ? 'pointer' : 'default', transition:'all 0.15s',
+                  opacity: !perms.canRsvp && !active ? 0.45 : 1,
                   background: active ? o.activeBg : PAL.bg,
                   border: `${active ? 2 : 1}px solid ${active ? o.activeColor : PAL.line}`,
                 }}>

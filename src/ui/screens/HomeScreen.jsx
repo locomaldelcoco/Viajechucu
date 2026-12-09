@@ -1,10 +1,12 @@
 import React from 'react';
 import { getActivities } from '../../data/activityRepository';
 import { memberCount as countMembers, tripStatus } from '../../domain/trip';
+import { tripPermissions } from '../../domain/permissions';
 import { Avatar, AvatarStack } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { InstallBanner } from '../components/InstallBanner';
 import { Phone } from '../components/Phone';
+import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { Shake } from '../components/Shake';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
@@ -19,6 +21,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
   const [recentActs, setRecentActs]       = React.useState(null);
   const [showSwitcher, setShowSwitcher]   = React.useState(false);
   const canSwitch = trips.length >= 2;
+  const perms     = tripPermissions(currentTrip, currentUser?.uid);
 
   React.useEffect(() => {
     if (!currentTrip?.id) return;
@@ -135,6 +138,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
       </div>
     </div>
 
+    {!perms.canPropose && <ReadOnlyBanner style={{ margin: '12px 20px 0' }} />}
     <InstallBanner style={{ margin: '12px 20px 0' }} />
 
     {/* Recent activity in the group */}
@@ -147,8 +151,10 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
         <div style={{ fontSize: 13, color: PAL.inkSoft, textAlign: 'center', paddingTop: 16 }}>Cargando…</div>
       ) : recentActs.length === 0 ? (
         <div style={{ background: PAL.white, borderRadius: 14, padding: '18px 16px', textAlign: 'center', border: `1px solid ${PAL.line}` }}>
-          <div style={{ fontSize: 13, color: PAL.inkSoft }}>Todavía no hay propuestas.</div>
-          <div style={{ fontSize: 12, color: PAL.blueDeep, fontWeight: 600, marginTop: 6, cursor: 'pointer' }} onClick={() => navigate('type-pick')}>¡Sé el primero en proponer algo!</div>
+          <div style={{ fontSize: 13, color: PAL.inkSoft }}>{perms.canPropose ? 'Todavía no hay propuestas.' : 'Este viaje no tuvo propuestas.'}</div>
+          {perms.canPropose && (
+            <div style={{ fontSize: 12, color: PAL.blueDeep, fontWeight: 600, marginTop: 6, cursor: 'pointer' }} onClick={() => navigate('type-pick')}>¡Sé el primero en proponer algo!</div>
+          )}
         </div>
       ) : recentActs.map(act => (
         <div key={act.id} style={{
@@ -172,7 +178,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
       ))}
     </div>
 
-    <TabBar active="home" onTab={k => {
+    <TabBar active="home" canPropose={perms.canPropose} onTab={k => {
       if (k === 'plan')  navigate('type-pick');
       if (k === 'me')    navigate('profile');
       if (k === 'group') navigate('group');

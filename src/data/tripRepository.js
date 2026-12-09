@@ -1,10 +1,16 @@
 import { FB_DB, FieldValue } from './firebase';
 
-const trips = () => FB_DB.collection('trips');
+const trips   = () => FB_DB.collection('trips');
+const invites = () => FB_DB.collection('invites');
+
+const toDate = ts => ts?.toDate?.() ?? null;
 
 function toTrip(doc) {
   const data = doc.data();
-  return { id: doc.id, ...data, createdAt: data.createdAt?.toDate?.() ?? null };
+  const members = Object.fromEntries(
+    Object.entries(data.members || {}).map(([uid, m]) => [uid, { ...m, joinedAt: toDate(m.joinedAt) }]),
+  );
+  return { id: doc.id, ...data, members, createdAt: toDate(data.createdAt) };
 }
 
 function generateInviteCode() {
@@ -25,23 +31,36 @@ function newMember(user, role) {
 
 export async function insertTrip(data, user) {
   const ref = trips().doc();
-  await ref.set({
+  const inviteCode = generateInviteCode();
+  const batch = FB_DB.batch();
+  batch.set(ref, {
     name:        data.name,
     destination: data.destination || data.name,
     startDate:   data.startDate   || '',
     endDate:     data.endDate     || '',
     createdBy:   user.uid,
     createdAt:   FieldValue.serverTimestamp(),
-    inviteCode:  generateInviteCode(),
+    inviteCode,
     memberIds:   [user.uid],
     members:     { [user.uid]: newMember(user, 'admin') },
   });
+  batch.set(invites().doc(inviteCode), { tripId: ref.id });
+  await batch.commit();
   return ref.id;
 }
 
+// Codes live in invites/{code} because security rules cannot allow searching trips by code
+// without also allowing anyone to list every trip.
 export async function findTripByInviteCode(code) {
-  const snap = await trips().where('inviteCode', '==', code.toUpperCase().trim()).limit(1).get();
-  return snap.empty ? null : toTrip(snap.docs[0]);
+  const invite = await invites().doc(code.toUpperCase().trim()).get();
+  return invite.exists ? getTrip(invite.data().tripId) : null;
+}
+
+// Trips created before invites/{code} existed get their entry the first time a member loads them.
+export async function ensureInviteIndexed(trip) {
+  if (!trip.inviteCode) return;
+  const ref = invites().doc(trip.inviteCode);
+  if (!(await ref.get()).exists) await ref.set({ tripId: trip.id });
 }
 
 export async function addMember(tripId, user) {
@@ -61,15 +80,29 @@ export async function getTrip(tripId) {
   return doc.exists ? toTrip(doc) : null;
 }
 
-export async function updateTripDates(tripId, startDate, endDate) {
-  await trips().doc(tripId).update({ startDate, endDate });
+// Dates and every affected activity change in one batch, so the plan never mixes old and new days.
+export async function applyTripDateChange(tripId, { startDate, endDate }, dayChanges, deletedActivityIds) {
+  const tripRef = trips().doc(tripId);
+  const batch   = FB_DB.batch();
+  batch.update(tripRef, { startDate, endDate });
+  for (const [actId, day] of Object.entries(dayChanges)) {
+    batch.update(tripRef.collection('activities').doc(actId), { day, updatedAt: FieldValue.serverTimestamp() });
+  }
+  for (const actId of deletedActivityIds) batch.delete(tripRef.collection('activities').doc(actId));
+  await batch.commit();
 }
 
-export async function removeTripMember(tripId, memberId) {
+// Promoting the new admin in the same update keeps the trip from ever being left without one.
+export async function removeTripMember(tripId, memberId, newAdminId = null) {
   await trips().doc(tripId).update({
     memberIds:               FieldValue.arrayRemove(memberId),
     [`members.${memberId}`]: FieldValue.delete(),
+    ...(newAdminId && { [`members.${newAdminId}.role`]: 'admin' }),
   });
+}
+
+export async function setMemberRole(tripId, memberId, role) {
+  await trips().doc(tripId).update({ [`members.${memberId}.role`]: role });
 }
 
 export async function deleteTrip(tripId) {

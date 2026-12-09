@@ -13,6 +13,10 @@ export async function addActivity(tripId, data) {
   return ref.id;
 }
 
+export async function updateActivity(tripId, actId, fields) {
+  await activities(tripId).doc(actId).update({ ...fields, updatedAt: FieldValue.serverTimestamp() });
+}
+
 export async function removeActivity(tripId, actId) {
   await activities(tripId).doc(actId).delete();
 }

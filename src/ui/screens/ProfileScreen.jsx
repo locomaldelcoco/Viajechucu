@@ -2,8 +2,8 @@ import React from 'react';
 import { getActivities } from '../../data/activityRepository';
 import { fbSignOut } from '../../data/auth';
 import { leaveTrip, LEAVE_BLOCK_MESSAGE } from '../../application/leaveTrip';
-import { leaveBlockReason, LEAVE_BLOCK } from '../../domain/permissions';
-import { memberCount as countMembers } from '../../domain/trip';
+import { leaveBlockReason, LEAVE_BLOCK, tripPermissions } from '../../domain/permissions';
+import { memberCount as countMembers, nextAdminAfterLeave } from '../../domain/trip';
 import { Icon } from '../components/Icon';
 import { Phone } from '../components/Phone';
 import { TabBar } from '../components/TabBar';
@@ -30,6 +30,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
   const memberCount = countMembers(currentTrip);
   const tripDates   = [currentTrip?.startDate, currentTrip?.endDate].filter(Boolean).join(' — ');
   const leaveBlock  = leaveBlockReason(currentTrip, currentUser?.uid);
+  const heir        = currentTrip?.members?.[nextAdminAfterLeave(currentTrip, currentUser?.uid)];
 
   const handleLeave = async () => {
     setLeaving(true);
@@ -170,7 +171,9 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
                 {memberCount <= 1 ? '¿Eliminar el viaje?' : '¿Salir del viaje?'}
               </div>
               <div style={{ fontSize: 12, color: PAL.inkSoft, marginBottom: 12, lineHeight: 1.4 }}>
-                {memberCount <= 1 ? 'Sos el único miembro. El viaje se eliminará.' : 'Ya no vas a poder ver ni editar este viaje.'}
+                {memberCount <= 1
+                  ? 'Sos el único miembro. El viaje se eliminará.'
+                  : `Ya no vas a poder ver ni editar este viaje.${heir ? ` ${heir.name} pasa a ser admin.` : ''}`}
               </div>
               {leaveError && <div style={{ fontSize: 12, color: PAL.red, marginBottom: 10, fontWeight: 600 }}>{leaveError}</div>}
               <div style={{ display: 'flex', gap: 8 }}>
@@ -196,7 +199,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
 
       </div>
 
-      <TabBar active="me" onTab={k => {
+      <TabBar active="me" canPropose={tripPermissions(currentTrip, currentUser?.uid).canPropose} onTab={k => {
         if (k === 'home')  navigate('home');
         if (k === 'plan')  navigate('type-pick');
         if (k === 'group') navigate('group');

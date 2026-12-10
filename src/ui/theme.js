@@ -7,7 +7,7 @@ export const ORIGINAL_THEME = {
   primaryInk:  '#2C6E8C',
   accent:      '#FF6B35',
   accentSoft:  '#FFE9DE',
-  accentInk:   '#C24A1A',
+  accentInk:   '#B5441A',
 };
 
 export const themeVar = token => `--theme-${token}`;

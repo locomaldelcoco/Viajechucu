@@ -122,6 +122,10 @@ export async function replaceInviteCode(tripId, oldCode) {
   return code;
 }
 
+export async function updateTripTheme(tripId, theme) {
+  await trips().doc(tripId).update({ theme });
+}
+
 export async function setMemberRole(tripId, memberId, role) {
   await trips().doc(tripId).update({ [`members.${memberId}.role`]: role });
 }

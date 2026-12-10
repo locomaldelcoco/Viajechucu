@@ -4,6 +4,10 @@ import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { formatTripRange } from '../format';
 import { PAL, alpha } from '../theme';
+import { tripTheme } from '../../domain/tripTheme';
+import { themeById } from '../themes';
+
+const tripFlag = trip => (tripTheme(trip) === 'original' ? '' : `${themeById(tripTheme(trip)).flag} `);
 
 const SECTIONS = [
   { key: 'ongoing',  title: 'En curso',     dot: PAL.green },
@@ -52,7 +56,7 @@ export const TripsScreen = ({ navigate = () => {}, trips = [], currentTripId = n
                   }}>
                     <div style={{ width:10, height:10, borderRadius:'50%', background:section.dot, flexShrink:0 }}/>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontSize:15, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{trip.name}</div>
+                      <div style={{ fontSize:15, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{tripFlag(trip)}{trip.name}</div>
                       <div style={{ fontSize:12, color:PAL.inkSoft, marginTop:2 }}>
                         {[detail || 'Sin fechas', `${members} viajero${members !== 1 ? 's' : ''}`].join(' · ')}
                       </div>

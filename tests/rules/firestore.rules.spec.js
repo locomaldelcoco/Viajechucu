@@ -132,6 +132,13 @@ describe('editing a trip', () => {
     await assertFails(updateDoc(doc(db('admin'), 'trips/finished'), { name: 'Otro' }));
   });
 
+  it('only an admin picks the theme, and only a known one', async () => {
+    await assertSucceeds(updateDoc(doc(db('admin'), 'trips/open'), { theme: 'brasil' }));
+    await assertFails(updateDoc(doc(db('ana'), 'trips/open'), { theme: 'brasil' }));
+    await assertFails(updateDoc(doc(db('admin'), 'trips/open'), { theme: 'narnia' }));
+    await assertFails(updateDoc(doc(db('admin'), 'trips/finished'), { theme: 'brasil' }));
+  });
+
   it('an admin edits the name and destination, never leaving the name empty (RF-02.6)', async () => {
     await assertSucceeds(updateDoc(doc(db('admin'), 'trips/open'), { name: 'Sur', destination: 'Bariloche, Argentina' }));
     await assertFails(updateDoc(doc(db('admin'), 'trips/open'), { name: '' }));

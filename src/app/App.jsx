@@ -19,6 +19,9 @@ import { MapScreen } from '../ui/screens/MapScreen';
 import { TripsScreen } from '../ui/screens/TripsScreen';
 import { TripDatesScreen } from '../ui/screens/TripDatesScreen';
 import { TripInfoScreen } from '../ui/screens/TripInfoScreen';
+import { TripThemeScreen } from '../ui/screens/TripThemeScreen';
+import { applyTheme } from '../ui/themes';
+import { tripTheme } from '../domain/tripTheme';
 
 const shell = { minHeight:'100dvh', background:'#1b2030', display:'flex', alignItems:'center', justifyContent:'center' };
 
@@ -91,6 +94,10 @@ export const App = () => {
     setScreen('home');
   }, [authUser?.uid, loadTrips]);
 
+  // The app takes the current trip's colors; without a trip it uses the original theme.
+  const activeTheme = tripTheme(currentTrip);
+  React.useEffect(() => { applyTheme(activeTheme); }, [activeTheme]);
+
   React.useEffect(() => {
     if (!authUser || !currentTrip?.id) return;
     if ('Notification' in window && Notification.permission === 'default') {
@@ -148,6 +155,7 @@ export const App = () => {
   const views = {
     home:              <HomeScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} trips={trips} onSelectTrip={onSelectTrip} />,
     plan:              <PlanScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} />,
+    'trip-theme':      <TripThemeScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'trip-dates':      <TripDatesScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'trip-info':       <TripInfoScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'type-pick':       <ActivityTypeScreen navigate={navigate} currentTrip={currentTrip} />,

@@ -49,9 +49,15 @@ service cloud.firestore {
       function memberChanges() { return request.resource.data.members.diff(resource.data.members); }
 
       // RN-07: admins edit the trip data and manage the group, while the trip is open.
+      // Mirrors THEME_IDS in src/domain/tripTheme.js.
+      function validTheme() {
+        return !('theme' in request.resource.data)
+          || request.resource.data.theme in ['original', 'argentina', 'brasil', 'mexico', 'japon', 'italia'];
+      }
       function adminEdits() {
         return isAdminOf(resource.data) && !isFinished(resource.data)
-          && changed().hasOnly(['name', 'destination', 'startDate', 'endDate', 'memberIds', 'members']);
+          && changed().hasOnly(['name', 'destination', 'startDate', 'endDate', 'memberIds', 'members', 'theme'])
+          && validTheme();
       }
       function memberLeaves() {
         return isMemberOf(resource.data) && !isFinished(resource.data)

@@ -47,6 +47,7 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-02.5 | El sistema debe permitir al administrador cambiar las fechas de un viaje no finalizado, o quitarlas si todavía no empezó (RN-13 a RN-17). | Administrador | ✅ |
 | RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 · Importante |
 | RF-02.7 | El sistema debe mostrar el destino del viaje en un mapa. | Miembro | ✅ |
+| RF-02.8 | El sistema debe permitir al administrador elegir el tema de colores de un viaje no finalizado entre paletas de países. Todo el grupo ve el viaje con ese tema. | Administrador | ✅ |
 
 ## RF-03 · Varios viajes e historial
 
@@ -130,6 +131,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 |---|---|---|---|
 | RF-10.1 | El sistema debe poder instalarse como app (Android con botón, iOS con instrucciones). | Visitante | ✅ |
 | RF-10.2 | El sistema debe permitir reportar fallas y enviar sugerencias. | Viajero | ✅ |
+| RF-10.3 | El sistema debe permitir a cada usuario alternar entre modo claro y modo oscuro. | Viajero | 🆕 · Importante |
 
 ---
 
@@ -155,6 +157,7 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 | RN-16 | Actualmente un viaje puede durar como máximo 30 días. |
 | RN-17 | Las fechas se pueden quitar solo en un viaje *Planificado*. Todas sus actividades pasan a *Sin día*, conservando votos, confirmaciones y notas, y el admin lo confirma antes. |
 | RN-18 | Cuando un viaje termina solo porque pasaron sus fechas, las actividades sin día no se eliminan: quedan visibles en el historial como *no realizadas*. |
+| RN-19 | El tema de colores es del viaje y lo elige un administrador. Un viaje sin tema, o las pantallas que no son de un viaje, usan el tema *Original*. Cada tema debe mantener el texto legible (contraste WCAG AA). |
 
 ---
 
@@ -162,11 +165,11 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 43 |
+| ✅ Implementado | 44 |
 | 🟡 Parcial | 1 |
-| 🆕 A implementar | 6 |
+| 🆕 A implementar | 7 |
 | ❌ Descartado | 1 |
-| **Total** | **51** |
+| **Total** | **53** |
 
 ### Decisiones tomadas
 1. **Varios viajes por usuario**, con uno marcado como *actual* y un historial de viajes finalizados (RF-03, RN-01 a RN-04).

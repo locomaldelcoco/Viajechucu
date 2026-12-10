@@ -7,6 +7,7 @@ vi.mock('../data/tripRepository', () => ({
   applyTripDateChange: vi.fn(),
   removeTripMember: vi.fn(),
   setMemberRole: vi.fn(),
+  updateTripTheme: vi.fn(),
   deleteTrip: vi.fn(),
 }));
 vi.mock('../data/userRepository', () => ({
@@ -35,6 +36,7 @@ import { setAttendance } from './setAttendance';
 import { deleteActivity } from './deleteActivity';
 import { editActivity } from './editActivity';
 import { makeAdmin } from './makeAdmin';
+import { setTripTheme } from './setTripTheme';
 import { NotAllowedError } from './guard';
 
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -100,6 +102,7 @@ describe('finished trips are read-only (RN-04)', () => {
     ['expel',     () => removeMember(finishedTrip, 'admin', 'ana'),         tripRepo.removeTripMember],
     ['leave',     () => leaveTrip(finishedTrip, 'ana'),                     tripRepo.removeTripMember],
     ['make admin', () => makeAdmin(finishedTrip, 'admin', 'ana'),            tripRepo.setMemberRole],
+    ['theme',     () => setTripTheme(finishedTrip, 'admin', 'brasil'),        tripRepo.updateTripTheme],
   ])('blocks %s', async (_, action, write) => {
     await expect(action()).rejects.toBeInstanceOf(NotAllowedError);
     expect(write).not.toHaveBeenCalled();
@@ -193,5 +196,12 @@ describe('on an open trip', () => {
     const updated = await makeAdmin(openTrip, 'admin', 'ana');
     expect(tripRepo.setMemberRole).toHaveBeenCalledWith('open', 'ana', 'admin');
     expect(updated.members.ana.role).toBe('admin');
+  });
+
+  it('lets only the admin pick the trip theme, and only an existing one', async () => {
+    await expect(setTripTheme(openTrip, 'ana', 'brasil')).rejects.toBeInstanceOf(NotAllowedError);
+    await expect(setTripTheme(openTrip, 'admin', 'narnia')).rejects.toThrow(/no existe/);
+    await expect(setTripTheme(openTrip, 'admin', 'brasil')).resolves.toMatchObject({ theme: 'brasil' });
+    expect(tripRepo.updateTripTheme).toHaveBeenCalledTimes(1);
   });
 });

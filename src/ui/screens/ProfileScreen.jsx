@@ -4,6 +4,8 @@ import { fbSignOut } from '../../data/auth';
 import { leaveTrip, LEAVE_BLOCK_MESSAGE } from '../../application/leaveTrip';
 import { leaveBlockReason, LEAVE_BLOCK, tripPermissions } from '../../domain/permissions';
 import { memberCount as countMembers, nextAdminAfterLeave } from '../../domain/trip';
+import { tripTheme } from '../../domain/tripTheme';
+import { themeById } from '../themes';
 import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { TabBar } from '../components/TabBar';
@@ -101,6 +103,29 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
             </Tap>
           </div>
         )}
+
+        {/* Tema del viaje */}
+        {currentTrip && (() => {
+          const theme   = themeById(tripTheme(currentTrip));
+          const canEdit = tripPermissions(currentTrip, currentUser?.uid).canEditTripInfo;
+          return (
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Apariencia</div>
+              <div onClick={canEdit ? () => navigate('trip-theme') : undefined} style={{ background: PAL.white, borderRadius: 14, padding: '12px 14px', border: `1px solid ${PAL.line}`, display: 'flex', alignItems: 'center', gap: 12, cursor: canEdit ? 'pointer' : 'default' }}>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 18 }}>
+                  {theme.flag}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>Tema del viaje · {theme.name}</div>
+                  <div style={{ fontSize: 11, color: PAL.inkSoft, marginTop: 1 }}>
+                    {canEdit ? 'Elegí los colores que ve todo el grupo' : 'Lo elige un admin del viaje'}
+                  </div>
+                </div>
+                {canEdit && <Icon name="chevR" size={16} color={PAL.inkSoft}/>}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Cuenta */}
         <div>

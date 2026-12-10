@@ -3,6 +3,10 @@ import { groupTripsByStatus } from '../../domain/trip';
 import { Icon } from './Icon';
 import { formatTripRange, TRIP_STATUS_LABEL } from '../format';
 import { PAL } from '../theme';
+import { tripTheme } from '../../domain/tripTheme';
+import { themeById } from '../themes';
+
+const tripFlag = trip => (tripTheme(trip) === 'original' ? '' : `${themeById(tripTheme(trip)).flag} `);
 
 const STATUS_DOT = { ongoing: PAL.green, planned: PAL.primary, finished: PAL.inkSoft };
 
@@ -38,7 +42,7 @@ export const TripSwitcherSheet = ({ trips, currentTripId, onSelect, onSeeAll, on
               }}>
                 <div style={{ width:10, height:10, borderRadius:'50%', background:STATUS_DOT[status], flexShrink:0 }}/>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontSize:15, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{trip.name}</div>
+                  <div style={{ fontSize:15, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{tripFlag(trip)}{trip.name}</div>
                   <div style={{ fontSize:12, color:PAL.inkSoft, marginTop:2 }}>
                     {[TRIP_STATUS_LABEL[status], formatTripRange(trip.startDate, trip.endDate)].filter(Boolean).join(' · ')}
                   </div>

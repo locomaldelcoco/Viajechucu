@@ -10,7 +10,7 @@ import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { PAL } from '../theme';
 
-export const ProfileScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, onLeaveTrip = () => {} }) => {
+export const ProfileScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, trips = [], onLeaveTrip = () => {} }) => {
   const displayName = currentUser?.displayName || 'Viajero';
   const photoURL    = currentUser?.photoURL    || null;
   const initial     = displayName.charAt(0).toUpperCase();
@@ -71,10 +71,10 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
       {/* Contenido */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '18px 20px 8px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-        {/* Viaje activo */}
+        {/* Viajes */}
         {currentTrip && (
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Viaje actual</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Viajes</div>
             <div onClick={() => navigate('trips')} style={{ background: PAL.white, borderRadius: 14, padding: '11px 14px', border: `1px solid ${PAL.line}`, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
               <div style={{ width: 10, height: 10, borderRadius: '50%', background: PAL.green, flexShrink: 0 }}/>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -85,6 +85,20 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
               </div>
               <Icon name="chevR" size={16} color={PAL.inkSoft}/>
             </div>
+            <Tap>
+              <div onClick={() => navigate('trips')} style={{ marginTop: 8, background: PAL.white, borderRadius: 14, padding: '12px 14px', border: `1px solid ${PAL.line}`, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.blueSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Icon name="map" size={17} color={PAL.blue}/>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>Mis viajes</div>
+                  <div style={{ fontSize: 11, color: PAL.inkSoft, marginTop: 1 }}>
+                    {trips.length} viaje{trips.length !== 1 ? 's' : ''} · en curso, planificados e historial
+                  </div>
+                </div>
+                <Icon name="chevR" size={16} color={PAL.inkSoft}/>
+              </div>
+            </Tap>
           </div>
         )}
 

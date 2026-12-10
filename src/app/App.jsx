@@ -150,7 +150,7 @@ export const App = () => {
     'trip-dates':      <TripDatesScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} onTripUpdate={onTripUpdate} />,
     'type-pick':       <ActivityTypeScreen navigate={navigate} currentTrip={currentTrip} />,
     form:              <ActivityFormScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
-    profile:           <ProfileScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onLeaveTrip={onLeaveTrip} />,
+    profile:           <ProfileScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} trips={trips} onLeaveTrip={onLeaveTrip} />,
     group:             <GroupScreen navigate={navigate} currentUser={authUser} currentTrip={currentTrip} onTripUpdate={onTripUpdate} />,
     'activity-detail': <ActivityDetailScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} {...navParams} />,
     map:               <MapScreen navigate={navigate} currentTrip={currentTrip} currentUser={authUser} />,

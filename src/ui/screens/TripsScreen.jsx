@@ -3,11 +3,11 @@ import { groupTripsByStatus, memberCount } from '../../domain/trip';
 import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { formatTripRange } from '../format';
-import { PAL } from '../theme';
+import { PAL, alpha } from '../theme';
 
 const SECTIONS = [
   { key: 'ongoing',  title: 'En curso',     dot: PAL.green },
-  { key: 'planned',  title: 'Planificados', dot: PAL.blue },
+  { key: 'planned',  title: 'Planificados', dot: PAL.primary },
   { key: 'finished', title: 'Historial',    dot: PAL.inkSoft },
 ];
 
@@ -46,7 +46,7 @@ export const TripsScreen = ({ navigate = () => {}, trips = [], currentTripId = n
                 return (
                   <div key={trip.id} onClick={() => select(trip.id)} style={{
                     background:PAL.white, borderRadius:16, padding:'13px 14px',
-                    border:`1.5px solid ${isCurrent ? PAL.blue : PAL.line}`,
+                    border:`1.5px solid ${isCurrent ? PAL.primary : PAL.line}`,
                     display:'flex', alignItems:'center', gap:12, cursor:'pointer',
                     opacity: selecting && selecting !== trip.id ? 0.5 : 1,
                   }}>
@@ -58,7 +58,7 @@ export const TripsScreen = ({ navigate = () => {}, trips = [], currentTripId = n
                       </div>
                     </div>
                     {isCurrent ? (
-                      <div style={{ background:PAL.blueSoft, color:PAL.blueDeep, padding:'4px 10px', borderRadius:100, fontSize:11, fontWeight:700, flexShrink:0 }}>Actual</div>
+                      <div style={{ background:PAL.primarySoft, color:PAL.primaryDeep, padding:'4px 10px', borderRadius:100, fontSize:11, fontWeight:700, flexShrink:0 }}>Actual</div>
                     ) : selecting === trip.id ? (
                       <div style={{ fontSize:12, color:PAL.inkSoft, flexShrink:0 }}>Abriendo…</div>
                     ) : (
@@ -73,7 +73,7 @@ export const TripsScreen = ({ navigate = () => {}, trips = [], currentTripId = n
       </div>
 
       <div style={{ padding:'12px 20px 22px', flexShrink:0 }}>
-        <div onClick={() => navigate('new-trip')} style={{ background:PAL.blue, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:'0 10px 24px -6px rgba(21,101,192,0.4)' }}>
+        <div onClick={() => navigate('new-trip')} style={{ background:PAL.primary, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:`0 10px 24px -6px ${alpha(PAL.primary, 40)}` }}>
           <Icon name="plus" size={18} color="#fff" stroke={2.4}/>
           Crear o unirme a un viaje
         </div>

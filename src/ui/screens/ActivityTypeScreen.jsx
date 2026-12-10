@@ -3,19 +3,13 @@ import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { Tap } from '../components/Tap';
 import { PAL } from '../theme';
+import { ACTIVITY_TYPES, activityColors } from '../activityTypes';
 
 export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) => {
   const [selected, setSelected] = React.useState(null);
-  const types = [
-    { k: 'food', label: 'Comida', icon: 'food', color: PAL.orange },
-    { k: 'hike', label: 'Excursión', icon: 'hike', color: PAL.blue },
-    { k: 'mus', label: 'Cultura', icon: 'mus', color: PAL.orange },
-    { k: 'bed', label: 'Alojamiento', icon: 'bed', color: PAL.blue },
-    { k: 'plane', label: 'Transporte', icon: 'plane', color: PAL.orange },
-    { k: 'star', label: 'Otra', icon: 'star', color: PAL.blue },
-  ];
+  const types = ACTIVITY_TYPES.map(t => ({ ...t, k: t.icon, color: activityColors(t.icon).color }));
   return (
-    <AppScreen bg={PAL.blueDeep}>
+    <AppScreen bg={PAL.primaryDeep}>
       {/* dimmed plan peeks through */}
       <div style={{ flex: 1, opacity: 0.22, padding: '18px 20px', color: '#fff' }}>
         <div style={{ fontSize: 11, opacity: 0.7, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase' }}>{currentTrip?.name}</div>
@@ -48,9 +42,9 @@ export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) 
           {types.map((t) => {
             const hi = selected === t.k;
             return (
-              <div key={t.k} onClick={() => { setSelected(t.k); setTimeout(() => navigate('form', { actIcon: t.icon, actColor: t.color, actLabel: t.label }), 200); }} style={{
-                background: hi ? PAL.blueSoft : PAL.bg,
-                border: `${hi ? 2 : 1}px solid ${hi ? PAL.blue : PAL.line}`,
+              <div key={t.k} onClick={() => { setSelected(t.k); setTimeout(() => navigate('form', { actIcon: t.icon, actLabel: t.label }), 200); }} style={{
+                background: hi ? PAL.primarySoft : PAL.bg,
+                border: `${hi ? 2 : 1}px solid ${hi ? PAL.primary : PAL.line}`,
                 borderRadius: 16, padding: '14px 10px', textAlign: 'center',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
                 cursor: 'pointer', transition: 'all 0.15s',
@@ -61,17 +55,17 @@ export const ActivityTypeScreen = ({ navigate = () => {}, currentTrip = null }) 
                 }}>
                   <Icon name={t.icon} size={20} color="#fff"/>
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: hi ? PAL.blueInk : PAL.ink }}>{t.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: hi ? PAL.primaryInk : PAL.ink }}>{t.label}</span>
               </div>
             );
           })}
         </div>
 
         {currentTrip?.destination && (
-          <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', background: PAL.blueSoft, borderRadius: 14 }}>
-            <Icon name="sparkle" size={18} color={PAL.blue}/>
-            <span style={{ fontSize: 12, color: PAL.blueInk, flex: 1 }}>
-              Estás planificando <b style={{ color: PAL.blue }}>{currentTrip.destination}</b>. ¡Sumá lo que más te gusta!
+          <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', background: PAL.primarySoft, borderRadius: 14 }}>
+            <Icon name="sparkle" size={18} color={PAL.primary}/>
+            <span style={{ fontSize: 12, color: PAL.primaryInk, flex: 1 }}>
+              Estás planificando <b style={{ color: PAL.primary }}>{currentTrip.destination}</b>. ¡Sumá lo que más te gusta!
             </span>
           </div>
         )}

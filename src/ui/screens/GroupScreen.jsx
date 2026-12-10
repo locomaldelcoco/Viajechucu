@@ -11,34 +11,33 @@ import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { shareInviteLink } from '../inviteLink';
-import { PAL } from '../theme';
+import { PAL, PEOPLE_COLORS } from '../theme';
 
 const ROLE_LABEL = { admin: 'Admin', member: 'Miembro' };
 
 // Each member action asks for confirmation inline, under the member's row.
 const MEMBER_ACTIONS = {
   admin: {
-    run: makeAdmin, tone: PAL.blue, bg: PAL.blueSoft, button: 'Sí, hacer admin',
+    run: makeAdmin, tone: PAL.primary, bg: PAL.primarySoft, button: 'Sí, hacer admin',
     question: name => `¿Hacer admin a ${name}?`,
     detail: 'Va a poder editar el viaje, sus actividades y gestionar el grupo.',
   },
   revoke: {
-    run: revokeAdmin, tone: PAL.orangeInk, bg: PAL.orangeSoft, button: 'Quitar admin',
+    run: revokeAdmin, tone: PAL.accentInk, bg: PAL.accentSoft, button: 'Quitar admin',
     question: name => `¿Quitarle el rol de admin a ${name}?`,
     detail: 'Pasa a ser miembro: sigue en el viaje, pero ya no gestiona el grupo ni edita el viaje.',
   },
   remove: {
-    run: removeMember, tone: PAL.red, bg: '#FBE5E5', button: 'Eliminar',
+    run: removeMember, tone: PAL.red, bg: PAL.redSoft, button: 'Eliminar',
     question: name => `¿Eliminar a ${name} del grupo?`,
     detail: null,
   },
 };
 
 export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, onTripUpdate = () => {} }) => {
-  const COLORS = ['#FF6B35','#1FA2D8','#F4B941','#2E9E6A','#9C6FDE','#E94B7D'];
   const members = Object.entries(currentTrip?.members || {}).map(([uid, m], i) => ({
     id: uid, name: m.name, photoURL: m.photoURL || null,
-    initial: m.name.charAt(0).toUpperCase(), color: COLORS[i % COLORS.length],
+    initial: m.name.charAt(0).toUpperCase(), color: PEOPLE_COLORS[i % PEOPLE_COLORS.length],
     role: m.role, me: uid === currentUser?.uid,
   }));
   const perms = tripPermissions(currentTrip, currentUser?.uid);
@@ -102,7 +101,7 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
           <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:600, textTransform:'uppercase', letterSpacing:0.4 }}>{currentTrip?.name || 'Mi viaje'}</div>
           <div style={{ fontSize:17, fontWeight:700 }}>Grupo</div>
         </div>
-        <div style={{ fontSize:12, fontWeight:700, color:'#fff', background:PAL.blue, padding:'4px 10px', borderRadius:100 }}>
+        <div style={{ fontSize:12, fontWeight:700, color:'#fff', background:PAL.primary, padding:'4px 10px', borderRadius:100 }}>
           {members.length} miembro{members.length !== 1 ? 's' : ''}
         </div>
       </div>
@@ -116,27 +115,27 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
                 <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', borderBottom: confirm?.uid === m.id ? 'none' : (i < members.length-1 ? `1px solid ${PAL.line}` : 'none') }}>
                   <div style={{ position:'relative', flexShrink:0 }}>
                     <Avatar p={m} size={44}/>
-                    <div style={{ position:'absolute', bottom:0, right:0, width:12, height:12, borderRadius:'50%', background: m.role==='admin' ? PAL.orange : PAL.green, border:`2px solid #fff` }}/>
+                    <div style={{ position:'absolute', bottom:0, right:0, width:12, height:12, borderRadius:'50%', background: m.role==='admin' ? PAL.accent : PAL.green, border:`2px solid #fff` }}/>
                   </div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                       <span style={{ fontSize:14, fontWeight:700 }}>{m.name}</span>
                       {m.me && <span style={{ fontSize:10, color:PAL.inkSoft }}>(vos)</span>}
                     </div>
-                    <span style={{ fontSize:11, fontWeight:600, color: m.role==='admin' ? PAL.orangeInk : PAL.inkSoft }}>{ROLE_LABEL[m.role] || m.role}</span>
+                    <span style={{ fontSize:11, fontWeight:600, color: m.role==='admin' ? PAL.accentInk : PAL.inkSoft }}>{ROLE_LABEL[m.role] || m.role}</span>
                   </div>
                   {confirm?.uid !== m.id && perms.canMakeAdmin(m.id) && (
-                    <div onClick={() => askFor(m.id, 'admin')} style={{ padding:'6px 10px', borderRadius:9, background:PAL.blueSoft, color:PAL.blueDeep, fontSize:11, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
+                    <div onClick={() => askFor(m.id, 'admin')} style={{ padding:'6px 10px', borderRadius:9, background:PAL.primarySoft, color:PAL.primaryDeep, fontSize:11, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
                       Hacer admin
                     </div>
                   )}
                   {confirm?.uid !== m.id && perms.canRevokeAdmin(m.id) && (
-                    <div onClick={() => askFor(m.id, 'revoke')} style={{ padding:'6px 10px', borderRadius:9, background:PAL.orangeSoft, color:PAL.orangeInk, fontSize:11, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
+                    <div onClick={() => askFor(m.id, 'revoke')} style={{ padding:'6px 10px', borderRadius:9, background:PAL.accentSoft, color:PAL.accentInk, fontSize:11, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap' }}>
                       Quitar admin
                     </div>
                   )}
                   {confirm?.uid !== m.id && perms.canRemoveMember(m.id) && (
-                    <div onClick={() => askFor(m.id, 'remove')} style={{ width:32, height:32, borderRadius:9, background:'#FBE5E5', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+                    <div onClick={() => askFor(m.id, 'remove')} style={{ width:32, height:32, borderRadius:9, background:PAL.redSoft, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                       <Icon name="trash" size={15} color={PAL.red}/>
                     </div>
                   )}
@@ -171,13 +170,13 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
               <div style={{ fontSize:12, color:PAL.inkSoft, marginBottom:12 }}>Compartí el link o el código. Para unirse, la otra persona tiene que iniciar sesión con Google.</div>
               <div style={{ background:PAL.bg, borderRadius:12, padding:'14px', textAlign:'center', marginBottom:12, border:`1px solid ${PAL.line}` }}>
                 <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:600, marginBottom:4 }}>CÓDIGO DE INVITACIÓN</div>
-                <div style={{ fontSize:32, fontWeight:900, letterSpacing:8, color:PAL.blue, fontFamily:'monospace' }}>
+                <div style={{ fontSize:32, fontWeight:900, letterSpacing:8, color:PAL.primary, fontFamily:'monospace' }}>
                   {currentTrip?.inviteCode || '------'}
                 </div>
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
                 <Tap>
-                  <div onClick={handleShare} style={{ background: linkCopied ? PAL.green : PAL.blue, color:'#fff', borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'background 0.2s' }}>
+                  <div onClick={handleShare} style={{ background: linkCopied ? PAL.green : PAL.primary, color:'#fff', borderRadius:12, padding:'12px', textAlign:'center', fontWeight:700, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'background 0.2s' }}>
                     <Icon name={linkCopied ? 'check' : 'users'} size={16} color="#fff"/>
                     {linkCopied ? '¡Link copiado!' : 'Compartir link'}
                   </div>
@@ -190,19 +189,19 @@ export const GroupScreen = ({ navigate = () => {}, currentUser = null, currentTr
                 </Tap>
               </div>
               {perms.canRegenerateInvite && !confirmNewCode && (
-                <div onClick={() => { setConfirmNewCode(true); setCodeError(null); }} style={{ marginTop:12, fontSize:12, fontWeight:700, color:PAL.blueDeep, textAlign:'center', cursor:'pointer' }}>
+                <div onClick={() => { setConfirmNewCode(true); setCodeError(null); }} style={{ marginTop:12, fontSize:12, fontWeight:700, color:PAL.primaryDeep, textAlign:'center', cursor:'pointer' }}>
                   Generar código nuevo
                 </div>
               )}
               {confirmNewCode && (
-                <div style={{ marginTop:12, padding:'10px 12px', borderRadius:12, background:PAL.orangeSoft }}>
-                  <div style={{ fontSize:12, color:PAL.orangeInk, fontWeight:700 }}>¿Generar un código nuevo?</div>
+                <div style={{ marginTop:12, padding:'10px 12px', borderRadius:12, background:PAL.accentSoft }}>
+                  <div style={{ fontSize:12, color:PAL.accentInk, fontWeight:700 }}>¿Generar un código nuevo?</div>
                   <div style={{ fontSize:11, color:PAL.inkSoft, marginTop:2, lineHeight:1.5 }}>
                     El código {currentTrip?.inviteCode} y los links que ya compartiste dejan de funcionar. Quienes ya están en el grupo no se ven afectados.
                   </div>
                   {codeError && <div style={{ fontSize:11, color:PAL.red, fontWeight:600, marginTop:6 }}>{codeError}</div>}
                   <div style={{ display:'flex', gap:6, marginTop:8 }}>
-                    <div onClick={codeBusy ? undefined : runNewCode} style={{ padding:'6px 14px', borderRadius:8, background:PAL.orangeInk, color:'#fff', fontSize:12, fontWeight:700, cursor:'pointer', opacity: codeBusy ? 0.6 : 1 }}>
+                    <div onClick={codeBusy ? undefined : runNewCode} style={{ padding:'6px 14px', borderRadius:8, background:PAL.accentInk, color:'#fff', fontSize:12, fontWeight:700, cursor:'pointer', opacity: codeBusy ? 0.6 : 1 }}>
                       {codeBusy ? '…' : 'Generar código'}
                     </div>
                     <div onClick={() => setConfirmNewCode(false)} style={{ padding:'6px 14px', borderRadius:8, background:PAL.white, border:`1px solid ${PAL.line}`, fontSize:12, fontWeight:700, cursor:'pointer' }}>Cancelar</div>

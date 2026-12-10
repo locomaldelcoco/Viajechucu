@@ -65,7 +65,7 @@ export const TripInfoScreen = ({ navigate = () => {}, currentTrip = null, curren
 
       <div style={{ padding:'12px 20px 22px', flexShrink:0 }}>
         {error && <div style={{ fontSize:12, color:PAL.red, marginBottom:10, textAlign:'center', fontWeight:600 }}>{error}</div>}
-        <div onClick={save} style={{ background: canSave ? PAL.blue : PAL.line, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor: canSave ? 'pointer' : 'default' }}>
+        <div onClick={save} style={{ background: canSave ? PAL.primary : PAL.line, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor: canSave ? 'pointer' : 'default' }}>
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </div>
       </div>

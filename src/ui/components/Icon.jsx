@@ -34,9 +34,10 @@ export const Icon = ({ name, size = 22, color = 'currentColor', stroke = 1.8 }) 
     split: <><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><line x1="9" y1="12" x2="15" y2="12"/></>,
   };
   return (
+    // The color goes through CSS (currentColor) so theme variables work; SVG attributes may not resolve var().
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-      stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
-      style={{ flexShrink: 0 }}>
+      stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+      style={{ flexShrink: 0, color }}>
       {p[name]}
     </svg>
   );

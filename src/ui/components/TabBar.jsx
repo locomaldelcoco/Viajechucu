@@ -1,6 +1,6 @@
 import { Icon } from './Icon';
 import { Tap } from './Tap';
-import { PAL } from '../theme';
+import { PAL, alpha } from '../theme';
 
 export const TabBar = ({ active = 'plan', onTab = () => {}, canPropose = true }) => {
   const tabs = [
@@ -25,17 +25,17 @@ export const TabBar = ({ active = 'plan', onTab = () => {}, canPropose = true })
         if (t.fab) return (
           <Tap key={t.k}>
             <div onClick={canPropose ? () => onTab(t.k) : undefined} aria-disabled={!canPropose} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: -22, cursor: canPropose ? 'pointer' : 'default' }}>
-              <div style={{ width: 54, height: 54, borderRadius: 18, background: canPropose ? PAL.orange : PAL.line, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: canPropose ? '0 10px 20px -4px rgba(255,107,53,0.5), 0 4px 8px rgba(255,107,53,0.25)' : 'none', color: '#fff' }}>
+              <div style={{ width: 54, height: 54, borderRadius: 18, background: canPropose ? PAL.accent : PAL.line, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: canPropose ? `0 10px 20px -4px ${alpha(PAL.accent, 50)}, 0 4px 8px ${alpha(PAL.accent, 25)}` : 'none', color: '#fff' }}>
                 <Icon name="plus" size={26} color="#fff" stroke={2.4}/>
               </div>
-              <span style={{ fontSize: 10, fontWeight: 600, color: canPropose ? PAL.orangeInk : PAL.inkSoft, letterSpacing: 0.2 }}>{t.label}</span>
+              <span style={{ fontSize: 10, fontWeight: 600, color: canPropose ? PAL.accentInk : PAL.inkSoft, letterSpacing: 0.2 }}>{t.label}</span>
             </div>
           </Tap>
         );
         return (
           <div key={t.k} onClick={() => onTab(t.k)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 54, cursor: 'pointer' }}>
-            <Icon name={t.icon} size={22} color={isA ? PAL.blue : PAL.inkSoft} stroke={isA ? 2.2 : 1.8}/>
-            <span style={{ fontSize: 10, fontWeight: isA ? 700 : 500, color: isA ? PAL.blue : PAL.inkSoft }}>{t.label}</span>
+            <Icon name={t.icon} size={22} color={isA ? PAL.primary : PAL.inkSoft} stroke={isA ? 2.2 : 1.8}/>
+            <span style={{ fontSize: 10, fontWeight: isA ? 700 : 500, color: isA ? PAL.primary : PAL.inkSoft }}>{t.label}</span>
           </div>
         );
       })}

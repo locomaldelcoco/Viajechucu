@@ -84,8 +84,8 @@ export const DateRangePicker = ({ startDate, endDate, onChange, minDate = null, 
             <div key={i} onClick={() => handleDay(d)} style={{
               textAlign:'center', padding:'7px 0', cursor: past ? 'default' : 'pointer',
               borderRadius: sel ? 9 : (rng ? 0 : 9),
-              background: sel ? PAL.blue : (rng ? PAL.blueSoft : 'transparent'),
-              color: past ? PAL.line : (sel ? '#fff' : (rng ? PAL.blue : PAL.ink)),
+              background: sel ? PAL.primary : (rng ? PAL.primarySoft : 'transparent'),
+              color: past ? PAL.line : (sel ? '#fff' : (rng ? PAL.primary : PAL.ink)),
               fontWeight: sel ? 700 : 400,
               fontSize: 13,
             }}>{d}</div>
@@ -94,7 +94,7 @@ export const DateRangePicker = ({ startDate, endDate, onChange, minDate = null, 
       </div>
       {/* Summary */}
       {(startDate || endDate) && (
-        <div style={{ marginTop:10, padding:'8px 10px', background:PAL.blueSoft, borderRadius:10, fontSize:12, color:PAL.blueInk, fontWeight:500 }}>
+        <div style={{ marginTop:10, padding:'8px 10px', background:PAL.primarySoft, borderRadius:10, fontSize:12, color:PAL.primaryInk, fontWeight:500 }}>
           {startDate && <span>Del <b>{startDate}</b></span>}
           {endDate   && <span> al <b>{endDate}</b></span>}
           {startDate && !endDate && <span style={{ color:PAL.inkSoft }}> — Elegí la fecha de regreso</span>}

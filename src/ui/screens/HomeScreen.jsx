@@ -11,7 +11,8 @@ import { TabBar } from '../components/TabBar';
 import { Tap } from '../components/Tap';
 import { TripSwitcherSheet } from '../components/TripSwitcherSheet';
 import { formatTripRange, relTime, TRIP_STATUS_LABEL } from '../format';
-import { PAL } from '../theme';
+import { PAL, PEOPLE_COLORS, alpha } from '../theme';
+import { activityColors } from '../activityTypes';
 
 export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTrip = null, trips = [], onSelectTrip = () => {} }) => {
   const firstName   = currentUser?.displayName?.split(' ')[0] || 'viajero';
@@ -50,23 +51,22 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
     .map(m => m.name.split(' ')[0])
     .join(', ');
   // Build avatar people from trip members
-  const COLORS = ['#FF6B35','#1FA2D8','#F4B941','#2E9E6A','#9C6FDE','#E94B7D'];
   const tripPeople = Object.entries(currentTrip?.members || {}).map(([uid, m], i) => ({
     id: uid, name: m.name, photoURL: m.photoURL, initial: m.name.charAt(0).toUpperCase(),
-    color: COLORS[i % COLORS.length], me: uid === currentUser?.uid,
+    color: PEOPLE_COLORS[i % PEOPLE_COLORS.length], me: uid === currentUser?.uid,
   }));
 
   return (
   <AppScreen>
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: 20 }}>
     <div style={{
-      background: PAL.blue, color: '#fff', padding: '18px 24px 70px',
+      background: PAL.primary, color: '#fff', padding: '18px 24px 70px',
       borderRadius: '0 0 28px 28px', position: 'relative', overflow: 'hidden', zIndex: 0,
     }}>
-      <div style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: '50%', background: PAL.orange, opacity: 0.18, pointerEvents: 'none', zIndex: -1 }}/>
+      <div style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: '50%', background: PAL.accent, opacity: 0.18, pointerEvents: 'none', zIndex: -1 }}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
         <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.85, letterSpacing: 0.4, textTransform: 'uppercase' }}>hola, {firstName}</div>
-        <Avatar p={{ photoURL: userPhoto, initial: firstName.charAt(0).toUpperCase(), color: PAL.orange }} size={36}/>
+        <Avatar p={{ photoURL: userPhoto, initial: firstName.charAt(0).toUpperCase(), color: PAL.accent }} size={36}/>
       </div>
       <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1.1 }}>Próximos viajes</div>
       <div style={{ fontSize: 14, opacity: 0.85, marginTop: 6 }}>Planificá con tu grupo</div>
@@ -80,8 +80,8 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ flex: 1 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: PAL.orangeSoft, color: PAL.orangeInk, padding: '4px 10px', borderRadius: 100, fontSize: 11, fontWeight: 700, letterSpacing: 0.3, textTransform: 'uppercase' }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: PAL.orange }}/>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: PAL.accentSoft, color: PAL.accentInk, padding: '4px 10px', borderRadius: 100, fontSize: 11, fontWeight: 700, letterSpacing: 0.3, textTransform: 'uppercase' }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: PAL.accent }}/>
               {statusLabel}
             </div>
             <div
@@ -93,8 +93,8 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
             </div>
             <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{[tripDates, tripDest].filter(Boolean).join(' · ')}</div>
           </div>
-          <div onClick={() => navigate('trips')} style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 12, fontWeight: 700, color: PAL.blueDeep, padding: '4px 0 4px 8px', cursor: 'pointer', flexShrink: 0 }}>
-            Mis viajes <Icon name="chevR" size={14} color={PAL.blueDeep}/>
+          <div onClick={() => navigate('trips')} style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 12, fontWeight: 700, color: PAL.primaryDeep, padding: '4px 0 4px 8px', cursor: 'pointer', flexShrink: 0 }}>
+            Mis viajes <Icon name="chevR" size={14} color={PAL.primaryDeep}/>
           </div>
         </div>
 
@@ -109,13 +109,13 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
             <div style={{ fontSize: 11, color: PAL.inkSoft }}>{memberNames || 'Solo vos por ahora'}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 18, fontWeight: 700, color: PAL.blueDeep, letterSpacing: -0.3 }}>{activityCount === null ? '—' : activityCount}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: PAL.primaryDeep, letterSpacing: -0.3 }}>{activityCount === null ? '—' : activityCount}</div>
             <div style={{ fontSize: 10, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.5 }}>actividades</div>
           </div>
         </div>
 
         <Tap>
-          <div onClick={() => navigate('plan')} style={{ marginTop: 12, background: PAL.blue, color: '#fff', borderRadius: 12, padding: '12px', fontWeight: 700, fontSize: 14, textAlign: 'center', cursor: 'pointer' }}>
+          <div onClick={() => navigate('plan')} style={{ marginTop: 12, background: PAL.primary, color: '#fff', borderRadius: 12, padding: '12px', fontWeight: 700, fontSize: 14, textAlign: 'center', cursor: 'pointer' }}>
             Ver plan del viaje
           </div>
         </Tap>
@@ -128,7 +128,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
     {/* Recent activity in the group */}
     <div style={{ padding: '24px 24px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
       <div style={{ fontSize: 16, fontWeight: 700 }}>Movimientos del grupo</div>
-      <div onClick={() => navigate('plan')} style={{ fontSize: 12, color: PAL.blueDeep, fontWeight: 600, cursor: 'pointer' }}>Ver plan</div>
+      <div onClick={() => navigate('plan')} style={{ fontSize: 12, color: PAL.primaryDeep, fontWeight: 600, cursor: 'pointer' }}>Ver plan</div>
     </div>
     <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       {recentActs === null ? (
@@ -137,7 +137,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
         <div style={{ background: PAL.white, borderRadius: 14, padding: '18px 16px', textAlign: 'center', border: `1px solid ${PAL.line}` }}>
           <div style={{ fontSize: 13, color: PAL.inkSoft }}>{perms.canPropose ? 'Todavía no hay propuestas.' : 'Este viaje no tuvo propuestas.'}</div>
           {perms.canPropose && (
-            <div style={{ fontSize: 12, color: PAL.blueDeep, fontWeight: 600, marginTop: 6, cursor: 'pointer' }} onClick={() => navigate('type-pick')}>¡Sé el primero en proponer algo!</div>
+            <div style={{ fontSize: 12, color: PAL.primaryDeep, fontWeight: 600, marginTop: 6, cursor: 'pointer' }} onClick={() => navigate('type-pick')}>¡Sé el primero en proponer algo!</div>
           )}
         </div>
       ) : recentActs.map(act => (
@@ -145,7 +145,7 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
           background: PAL.white, borderRadius: 14, padding: '10px 12px',
           display: 'flex', alignItems: 'center', gap: 10, border: `1px solid ${PAL.line}`,
         }}>
-          <Avatar p={{ photoURL: act.proposer?.photoURL, initial: (act.proposer?.name || '?').charAt(0).toUpperCase(), color: PAL.blue }} size={32}/>
+          <Avatar p={{ photoURL: act.proposer?.photoURL, initial: (act.proposer?.name || '?').charAt(0).toUpperCase(), color: PAL.primary }} size={32}/>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 13, lineHeight: 1.35 }}>
               <b>{act.proposer?.name || 'Alguien'}</b> <span style={{ color: PAL.inkSoft }}>propuso</span> <b>{act.title}</b>
@@ -153,10 +153,10 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
             <div style={{ fontSize: 11, color: PAL.inkSoft, marginTop: 1 }}>{relTime(act.createdAt)}</div>
           </div>
           <div style={{
-            width: 28, height: 28, borderRadius: 8, background: (act.color || PAL.green) + '22',
+            width: 28, height: 28, borderRadius: 8, background: alpha(activityColors(act.icon).color, 13),
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <Icon name={act.icon || 'plus'} size={15} color={act.color || PAL.green} stroke={2.2}/>
+            <Icon name={act.icon || 'plus'} size={15} color={activityColors(act.icon).color} stroke={2.2}/>
           </div>
         </div>
       ))}

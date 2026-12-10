@@ -7,12 +7,13 @@ import { AppScreen } from '../components/AppScreen';
 import { PlacesInput } from '../components/PlacesInput';
 import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
-import { PAL } from '../theme';
+import { activityColors } from '../activityTypes';
+import { PAL, alpha } from '../theme';
 
-export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, currentUser = null, actIcon = 'star', actColor = PAL.blue, actLabel = 'Actividad', activity = null }) => {
+export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, currentUser = null, actIcon = 'star', actLabel = 'Actividad', activity = null }) => {
   const editing  = !!activity;
   const icon     = editing ? activity.icon  || 'star'   : actIcon;
-  const color    = editing ? activity.color || PAL.blue : actColor;
+  const color    = activityColors(icon).color;
   const tripDays = getTripDays(currentTrip?.startDate, currentTrip?.endDate);
   const [title, setTitle]   = React.useState(activity?.title || '');
   const [place, setPlace]   = React.useState(activity?.place || '');
@@ -41,7 +42,7 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
         const updated = await editActivity(currentTrip, activity, currentUser.uid, { ...fields, day });
         navigate('activity-detail', { activity: updated });
       } else {
-        await proposeActivity(currentTrip, currentUser, { ...fields, day: day || tripDays[0] || '', icon, color });
+        await proposeActivity(currentTrip, currentUser, { ...fields, day: day || tripDays[0] || '', icon });
         navigate('plan');
       }
     } catch(e) {
@@ -88,16 +89,16 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
               {editing && (
                 <div onClick={() => setDay('')} style={{
                   flexShrink:0, padding:'10px 14px', borderRadius:12, textAlign:'center', display:'flex', alignItems:'center',
-                  background: !day ? PAL.blue : PAL.white, color: !day ? '#fff' : PAL.inkSoft,
-                  border:`1px ${!day ? 'solid' : 'dashed'} ${!day ? PAL.blue : PAL.line}`, cursor:'pointer', fontSize:12, fontWeight:700,
+                  background: !day ? PAL.primary : PAL.white, color: !day ? '#fff' : PAL.inkSoft,
+                  border:`1px ${!day ? 'solid' : 'dashed'} ${!day ? PAL.primary : PAL.line}`, cursor:'pointer', fontSize:12, fontWeight:700,
                 }}>Sin día</div>
               )}
               {tripDays.map(d => (
                 <div key={d} onClick={() => setDay(d)} style={{
                   flexShrink:0, padding:'10px 14px', borderRadius:12, textAlign:'center',
-                  background: d === day ? PAL.blue : PAL.white,
+                  background: d === day ? PAL.primary : PAL.white,
                   color: d === day ? '#fff' : PAL.ink,
-                  border:`1px solid ${d === day ? PAL.blue : PAL.line}`,
+                  border:`1px solid ${d === day ? PAL.primary : PAL.line}`,
                   cursor:'pointer',
                 }}>
                   <div style={{ fontSize:10, fontWeight:600, opacity:0.7, textTransform:'uppercase' }}>{dayLabel(d)}</div>
@@ -146,7 +147,7 @@ export const ActivityFormScreen = ({ navigate = () => {}, currentTrip = null, cu
 
       <div style={{ padding:'8px 20px 16px' }}>
         <Tap>
-          <div onClick={saving ? undefined : handleSubmit} style={{ background: saving ? PAL.line : PAL.blue, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor: saving ? 'default' : 'pointer', boxShadow: saving ? 'none' : '0 10px 24px -6px rgba(31,162,216,0.4)' }}>
+          <div onClick={saving ? undefined : handleSubmit} style={{ background: saving ? PAL.line : PAL.primary, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor: saving ? 'default' : 'pointer', boxShadow: saving ? 'none' : `0 10px 24px -6px ${alpha(PAL.primary, 40)}` }}>
             {saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Proponer al grupo'}
           </div>
         </Tap>

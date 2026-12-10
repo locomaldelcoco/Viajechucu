@@ -47,15 +47,15 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
     <AppScreen bg={PAL.bg}>
       {/* Portada + avatar superpuesto */}
       <div style={{ position: 'relative', flexShrink: 0, marginBottom: 48 }}>
-        <div style={{ height: 130, background: `linear-gradient(135deg, ${PAL.blueDeep}, ${PAL.blue})`, position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', right: -30, top: -30, width: 140, height: 140, borderRadius: '50%', background: PAL.orange, opacity: 0.22 }}/>
+        <div style={{ height: 130, background: `linear-gradient(135deg, ${PAL.primaryDeep}, ${PAL.primary})`, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', right: -30, top: -30, width: 140, height: 140, borderRadius: '50%', background: PAL.accent, opacity: 0.22 }}/>
           <div style={{ position: 'absolute', left: -20, bottom: -20, width: 100, height: 100, borderRadius: '50%', background: '#fff', opacity: 0.07 }}/>
         </div>
         <div style={{ position: 'absolute', bottom: -43, left: 22 }}>
           {photoURL ? (
-            <img src={photoURL} referrerPolicy="no-referrer" alt={displayName} style={{ width: 86, height: 86, borderRadius: '50%', border: '4px solid #FAF8F4', objectFit: 'cover', boxShadow: '0 6px 18px rgba(0,0,0,0.18)' }}/>
+            <img src={photoURL} referrerPolicy="no-referrer" alt={displayName} style={{ width: 86, height: 86, borderRadius: '50%', border: `4px solid ${PAL.bg}`, objectFit: 'cover', boxShadow: '0 6px 18px rgba(0,0,0,0.18)' }}/>
           ) : (
-            <div style={{ width: 86, height: 86, borderRadius: '50%', background: PAL.orange, border: '4px solid #FAF8F4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 800, color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,0.18)' }}>
+            <div style={{ width: 86, height: 86, borderRadius: '50%', background: PAL.accent, border: `4px solid ${PAL.bg}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 800, color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,0.18)' }}>
               {initial}
             </div>
           )}
@@ -87,8 +87,8 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
             </div>
             <Tap>
               <div onClick={() => navigate('trips')} style={{ marginTop: 8, background: PAL.white, borderRadius: 14, padding: '12px 14px', border: `1px solid ${PAL.line}`, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.blueSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Icon name="map" size={17} color={PAL.blue}/>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.primarySoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Icon name="map" size={17} color={PAL.primary}/>
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 600 }}>Mis viajes</div>
@@ -108,7 +108,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
           <div style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, overflow: 'hidden' }}>
             <Tap>
               <div onClick={() => fbSignOut()} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', cursor: 'pointer' }}>
-                <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.redSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Icon name="cross" size={17} color={PAL.red}/>
                 </div>
                 <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: PAL.red }}>Cerrar sesión</span>
@@ -123,7 +123,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
           <div style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, overflow: 'hidden' }}>
             <Tap>
               <div onClick={() => window.open('https://github.com/locomaldelcoco/Viajechucu/issues/new?labels=bug&title=[Bug]%20', '_blank')} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', borderBottom: `1px solid ${PAL.line}`, cursor: 'pointer' }}>
-                <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.redSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Icon name="cross" size={17} color={PAL.red}/>
                 </div>
                 <div style={{ flex: 1 }}>
@@ -135,8 +135,8 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
             </Tap>
             <Tap>
               <div onClick={() => window.open('https://github.com/locomaldelcoco/Viajechucu/issues/new?labels=enhancement&title=[Sugerencia]%20', '_blank')} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', cursor: 'pointer' }}>
-                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.blueSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Icon name="plus" size={17} color={PAL.blue}/>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.primarySoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Icon name="plus" size={17} color={PAL.primary}/>
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 600 }}>Sugerir una mejora</div>
@@ -153,7 +153,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
           <div style={{ fontSize: 11, fontWeight: 700, color: PAL.inkSoft, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 10 }}>Viaje</div>
           {leaveBlock ? (
             <div style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.redSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Icon name={leaveBlock === LEAVE_BLOCK.FINISHED ? 'clock' : 'users'} size={17} color={PAL.red}/>
               </div>
               <span style={{ flex: 1, fontSize: 13, color: PAL.inkSoft, lineHeight: 1.4 }}>{LEAVE_BLOCK_MESSAGE[leaveBlock]}</span>
@@ -181,7 +181,7 @@ export const ProfileScreen = ({ navigate = () => {}, currentUser = null, current
           ) : (
             <Tap>
               <div onClick={() => setConfirmLeave(true)} style={{ background: PAL.white, borderRadius: 16, border: `1px solid ${PAL.line}`, padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-                <div style={{ width: 34, height: 34, borderRadius: 10, background: '#FBE5E5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: 34, height: 34, borderRadius: 10, background: PAL.redSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Icon name="back" size={17} color={PAL.red}/>
                 </div>
                 <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: PAL.red }}>Salir del viaje</span>

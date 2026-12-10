@@ -40,7 +40,7 @@ export const PlacesInput = ({ value, onChange, placeholder, inputStyle }) => {
           {results.map((r, i) => (
             <div key={i} onMouseDown={() => { setQuery(r); onChange(r); setResults([]); setOpen(false); }}
               style={{ padding:'11px 14px', fontSize:13, cursor:'pointer', borderBottom: i < results.length-1 ? `1px solid ${PAL.line}` : 'none', display:'flex', alignItems:'center', gap:10, background:'#fff' }}>
-              <Icon name="pin" size={14} color={PAL.orange}/>
+              <Icon name="pin" size={14} color={PAL.accent}/>
               <span style={{ flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r}</span>
             </div>
           ))}

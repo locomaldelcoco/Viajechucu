@@ -18,7 +18,7 @@ export const MapScreen = ({ navigate = () => {}, currentTrip = null, currentUser
           <div style={{ fontSize:20, fontWeight:800, letterSpacing:-0.5 }}>Mapa</div>
           {destination && (
             <div style={{ fontSize:12, color:PAL.inkSoft, marginTop:1, display:'flex', alignItems:'center', gap:4 }}>
-              <Icon name="pin" size={12} color={PAL.orange}/>
+              <Icon name="pin" size={12} color={PAL.accent}/>
               {destination}
             </div>
           )}

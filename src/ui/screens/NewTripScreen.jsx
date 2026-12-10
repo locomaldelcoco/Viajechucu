@@ -5,7 +5,7 @@ import { DateRangePicker } from '../components/DateRangePicker';
 import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { PlacesInput } from '../components/PlacesInput';
-import { PAL, FONT } from '../theme';
+import { PAL, FONT, alpha } from '../theme';
 
 export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invite = null }) => {
   const [mode, setMode]         = React.useState(invite ? 'join' : null);
@@ -78,7 +78,7 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
               { label:'Desde', val:dateRange.startDate, ph:'Día de salida' },
               { label:'Hasta', val:dateRange.endDate,   ph:'Día de regreso' },
             ].map(f => (
-              <div key={f.label} onClick={() => setShowCal(v=>!v)} style={{ background:PAL.white, borderRadius:14, padding:'12px 14px', border:`1.5px solid ${showCal ? PAL.blue : PAL.line}`, cursor:'pointer' }}>
+              <div key={f.label} onClick={() => setShowCal(v=>!v)} style={{ background:PAL.white, borderRadius:14, padding:'12px 14px', border:`1.5px solid ${showCal ? PAL.primary : PAL.line}`, cursor:'pointer' }}>
                 <div style={{ fontSize:10, fontWeight:700, color:PAL.inkSoft, textTransform:'uppercase', letterSpacing:0.4, marginBottom:4 }}>{f.label}</div>
                 {dateLabel(f.val, f.ph)}
               </div>
@@ -95,7 +95,7 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
       </div>
       <div style={{ padding:'12px 20px 22px', flexShrink:0 }}>
         {error && <div style={{ fontSize:12, color:PAL.red, marginBottom:10, textAlign:'center', fontWeight:600 }}>{error}</div>}
-        <div onClick={loading ? undefined : handleCreate} style={{ background:loading ? PAL.line : PAL.blue, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor:loading?'default':'pointer', boxShadow:loading?'none':'0 10px 24px -6px rgba(21,101,192,0.4)' }}>
+        <div onClick={loading ? undefined : handleCreate} style={{ background:loading ? PAL.line : PAL.primary, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor:loading?'default':'pointer', boxShadow:loading?'none':`0 10px 24px -6px ${alpha(PAL.primary, 40)}` }}>
           {loading ? 'Creando viaje…' : 'Crear viaje'}
         </div>
       </div>
@@ -111,8 +111,8 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
         <div style={{ fontSize:17, fontWeight:700 }}>Unirme a un viaje</div>
       </div>
       <div style={{ flex:1, padding:'40px 28px', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:24 }}>
-        <div style={{ width:80, height:80, borderRadius:24, background:PAL.orangeSoft, display:'flex', alignItems:'center', justifyContent:'center' }}>
-          <Icon name="users" size={38} color={PAL.orange}/>
+        <div style={{ width:80, height:80, borderRadius:24, background:PAL.accentSoft, display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <Icon name="users" size={38} color={PAL.accent}/>
         </div>
         <div style={{ textAlign:'center' }}>
           <div style={{ fontSize:20, fontWeight:700, marginBottom:6 }}>Código de invitación</div>
@@ -126,7 +126,7 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
       </div>
       <div style={{ padding:'12px 20px 22px', flexShrink:0 }}>
         {error && <div style={{ fontSize:12, color:PAL.red, marginBottom:10, textAlign:'center', fontWeight:600 }}>{error}</div>}
-        <div onClick={loading ? undefined : handleJoin} style={{ background:loading ? PAL.line : PAL.orange, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor:loading?'default':'pointer', boxShadow:loading?'none':'0 10px 24px -6px rgba(255,107,53,0.5)' }}>
+        <div onClick={loading ? undefined : handleJoin} style={{ background:loading ? PAL.line : PAL.accent, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor:loading?'default':'pointer', boxShadow:loading?'none':`0 10px 24px -6px ${alpha(PAL.accent, 50)}` }}>
           {loading ? 'Uniéndome…' : 'Unirme al viaje'}
         </div>
       </div>
@@ -153,8 +153,8 @@ export const NewTripScreen = ({ currentUser, onTripReady, onCancel = null, invit
           </div>
         </div>
         {[
-          { mode:'create', icon:'plus',  color:PAL.blue,   bg:PAL.blueSoft,   title:'Crear un viaje',       sub:'Vos sos el admin. Invitás al resto.' },
-          { mode:'join',   icon:'users', color:PAL.orange, bg:PAL.orangeSoft, title:'Unirme a un viaje',    sub:'Necesitás el código de invitación.' },
+          { mode:'create', icon:'plus',  color:PAL.primary,   bg:PAL.primarySoft,   title:'Crear un viaje',       sub:'Vos sos el admin. Invitás al resto.' },
+          { mode:'join',   icon:'users', color:PAL.accent, bg:PAL.accentSoft, title:'Unirme a un viaje',    sub:'Necesitás el código de invitación.' },
         ].map(opt => (
           <div key={opt.mode} onClick={() => setMode(opt.mode)} style={{ background:PAL.white, borderRadius:20, padding:'20px', border:`1px solid ${PAL.line}`, cursor:'pointer', display:'flex', alignItems:'center', gap:16, boxShadow:'0 4px 16px rgba(0,0,0,0.06)' }}>
             <div style={{ width:56, height:56, borderRadius:18, background:opt.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>

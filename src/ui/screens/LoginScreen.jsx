@@ -25,8 +25,8 @@ export const LoginScreen = ({ invited = false }) => {
       {/* Header and features scroll on short screens; the sign-in button stays visible. */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <div style={{ background: PAL.blue, padding: '60px 32px 80px', position: 'relative', overflow: 'hidden', flexShrink: 0, zIndex: 0 }}>
-        <div style={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', background: PAL.orange, opacity: 0.18, pointerEvents: 'none', zIndex: -1 }}/>
+      <div style={{ background: PAL.primary, padding: '60px 32px 80px', position: 'relative', overflow: 'hidden', flexShrink: 0, zIndex: 0 }}>
+        <div style={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', background: PAL.accent, opacity: 0.18, pointerEvents: 'none', zIndex: -1 }}/>
         <div style={{ position: 'absolute', left: -40, bottom: -40, width: 160, height: 160, borderRadius: '50%', background: '#fff', opacity: 0.06, pointerEvents: 'none', zIndex: -1 }}/>
         <div style={{ width: 72, height: 72, borderRadius: 22, overflow: 'hidden', marginBottom: 24, boxShadow: '0 8px 24px rgba(0,0,0,0.18)', flexShrink: 0 }}>
           <img src="https://github.com/locomaldelcoco.png" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
@@ -44,8 +44,8 @@ export const LoginScreen = ({ invited = false }) => {
           { icon: 'users',    text: 'Coordiná sin llenar el WhatsApp' },
         ].map((f, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 14, background: PAL.blueSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Icon name={f.icon} size={22} color={PAL.blue}/>
+            <div style={{ width: 44, height: 44, borderRadius: 14, background: PAL.primarySoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon name={f.icon} size={22} color={PAL.primary}/>
             </div>
             <span style={{ fontSize: 14, color: PAL.inkSoft, fontWeight: 500 }}>{f.text}</span>
           </div>
@@ -57,9 +57,9 @@ export const LoginScreen = ({ invited = false }) => {
       {/* Login button */}
       <div style={{ padding: '0 24px 32px', display: 'flex', flexDirection: 'column', gap: 12, flexShrink: 0 }}>
         {invited ? (
-          <div style={{ background: PAL.blueSoft, borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Icon name="users" size={20} color={PAL.blue}/>
-            <div style={{ fontSize: 13, color: PAL.blueDeep, lineHeight: 1.4 }}>
+          <div style={{ background: PAL.primarySoft, borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Icon name="users" size={20} color={PAL.primary}/>
+            <div style={{ fontSize: 13, color: PAL.primaryDeep, lineHeight: 1.4 }}>
               <b>Te invitaron a un viaje.</b><br/>Iniciá sesión para unirte.
             </div>
           </div>

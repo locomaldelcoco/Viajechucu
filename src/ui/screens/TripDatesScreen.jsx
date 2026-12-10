@@ -86,7 +86,7 @@ export const TripDatesScreen = ({ navigate = () => {}, currentTrip = null, curre
 
       <div style={{ flex:1, overflowY:'auto', padding:'4px 20px 12px', display:'flex', flexDirection:'column', gap:12 }}>
         <div style={{ ...card, display:'flex', alignItems:'center', gap:12 }}>
-          <Icon name="calendar" size={18} color={PAL.blue}/>
+          <Icon name="calendar" size={18} color={PAL.primary}/>
           <div style={{ flex:1 }}>
             <div style={{ fontSize:11, color:PAL.inkSoft, fontWeight:700, textTransform:'uppercase', letterSpacing:0.4 }}>Fechas actuales</div>
             <div style={{ fontSize:14, fontWeight:700, marginTop:2 }}>{hasDates ? formatTripRange(currentTrip.startDate, currentTrip.endDate) : 'Sin fechas'}</div>
@@ -110,16 +110,16 @@ export const TripDatesScreen = ({ navigate = () => {}, currentTrip = null, curre
         {plan?.error && <div style={{ fontSize:12, color:PAL.red, fontWeight:600, textAlign:'center' }}>{plan.error}</div>}
 
         {plan && !plan.error && plan.finishesNow && (
-          <div style={{ ...card, borderColor:PAL.red, background:'#FBE5E5' }}>
+          <div style={{ ...card, borderColor:PAL.red, background:PAL.redSoft }}>
             <div style={{ fontSize:13, fontWeight:700, color:PAL.red }}>Este regreso finaliza el viaje ahora</div>
             <div style={{ fontSize:12, color:PAL.ink, marginTop:4, lineHeight:1.5 }}>Vas a tener que confirmarlo en el próximo paso.</div>
           </div>
         )}
 
         {plan && !plan.error && !plan.finishesNow && summaryLines(plan).length > 0 && (
-          <div style={{ ...card, background:PAL.blueSoft, borderColor:PAL.blueSoft }}>
+          <div style={{ ...card, background:PAL.primarySoft, borderColor:PAL.primarySoft }}>
             {summaryLines(plan).map(line => (
-              <div key={line} style={{ fontSize:12, color:PAL.blueDeep, lineHeight:1.5 }}>{line}</div>
+              <div key={line} style={{ fontSize:12, color:PAL.primaryDeep, lineHeight:1.5 }}>{line}</div>
             ))}
           </div>
         )}
@@ -134,7 +134,7 @@ export const TripDatesScreen = ({ navigate = () => {}, currentTrip = null, curre
       </div>
 
       <div style={{ padding:'10px 20px 18px', flexShrink:0 }}>
-        <div onClick={onSave} style={{ background: canSave ? PAL.blue : PAL.line, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor: canSave ? 'pointer' : 'default' }}>
+        <div onClick={onSave} style={{ background: canSave ? PAL.primary : PAL.line, color:'#fff', borderRadius:16, padding:'15px', textAlign:'center', fontWeight:700, fontSize:15, cursor: canSave ? 'pointer' : 'default' }}>
           {saving ? 'Guardando…' : 'Guardar fechas'}
         </div>
       </div>

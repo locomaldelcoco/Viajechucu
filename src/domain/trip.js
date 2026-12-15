@@ -16,6 +16,14 @@ export function tripStatus(trip, today = new Date()) {
   return TRIP_STATUS.ONGOING;
 }
 
+// RF-02.6: the name is required. A trip without a destination uses its name, as when it is created.
+// Returns { error } or the cleaned { name, destination }.
+export function normalizeTripInfo({ name, destination }) {
+  const cleanName = (name || '').trim();
+  if (!cleanName) return { error: 'Ponele un nombre al viaje.' };
+  return { name: cleanName, destination: (destination || '').trim() || cleanName };
+}
+
 export function memberCount(trip) {
   return Object.keys(trip?.members || {}).length;
 }

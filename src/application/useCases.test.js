@@ -8,6 +8,8 @@ vi.mock('../data/tripRepository', () => ({
   removeTripMember: vi.fn(),
   setMemberRole: vi.fn(),
   deleteTrip: vi.fn(),
+  updateTripInfo: vi.fn(),
+  replaceInviteCode: vi.fn(async () => 'NEW456'),
 }));
 vi.mock('../data/userRepository', () => ({
   getCurrentTripId: vi.fn(async () => null),
@@ -35,6 +37,9 @@ import { setAttendance } from './setAttendance';
 import { deleteActivity } from './deleteActivity';
 import { editActivity } from './editActivity';
 import { makeAdmin } from './makeAdmin';
+import { revokeAdmin } from './revokeAdmin';
+import { editTripInfo } from './editTripInfo';
+import { regenerateInviteCode } from './regenerateInviteCode';
 import { NotAllowedError } from './guard';
 
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -100,6 +105,9 @@ describe('finished trips are read-only (RN-04)', () => {
     ['expel',     () => removeMember(finishedTrip, 'admin', 'ana'),         tripRepo.removeTripMember],
     ['leave',     () => leaveTrip(finishedTrip, 'ana'),                     tripRepo.removeTripMember],
     ['make admin', () => makeAdmin(finishedTrip, 'admin', 'ana'),            tripRepo.setMemberRole],
+    ['revoke admin', () => revokeAdmin({ ...finishedTrip, members: { ...members, ana: { role: 'admin' } } }, 'admin', 'ana'), tripRepo.setMemberRole],
+    ['edit info', () => editTripInfo(finishedTrip, 'admin', { name: 'Otro' }), tripRepo.updateTripInfo],
+    ['new invite code', () => regenerateInviteCode(finishedTrip, 'admin'),  tripRepo.replaceInviteCode],
   ])('blocks %s', async (_, action, write) => {
     await expect(action()).rejects.toBeInstanceOf(NotAllowedError);
     expect(write).not.toHaveBeenCalled();
@@ -193,5 +201,34 @@ describe('on an open trip', () => {
     const updated = await makeAdmin(openTrip, 'admin', 'ana');
     expect(tripRepo.setMemberRole).toHaveBeenCalledWith('open', 'ana', 'admin');
     expect(updated.members.ana.role).toBe('admin');
+  });
+
+  it('lets an admin edit the name and destination, but not a member (RF-02.6)', async () => {
+    await expect(editTripInfo(openTrip, 'ana', { name: 'Otro' })).rejects.toBeInstanceOf(NotAllowedError);
+    const updated = await editTripInfo(openTrip, 'admin', { name: ' Sur ', destination: '' });
+    expect(tripRepo.updateTripInfo).toHaveBeenCalledWith('open', { name: 'Sur', destination: 'Sur' });
+    expect(updated).toMatchObject({ id: 'open', name: 'Sur', destination: 'Sur' });
+  });
+
+  it('rejects an empty trip name without saving', async () => {
+    await expect(editTripInfo(openTrip, 'admin', { name: '  ' })).rejects.toThrow(/nombre/);
+    expect(tripRepo.updateTripInfo).not.toHaveBeenCalled();
+  });
+
+  it('lets an admin take the role from another admin, but not from a member (RF-04.10)', async () => {
+    const trip = { ...openTrip, members: { ...members, co: { role: 'admin' } } };
+    await expect(revokeAdmin(trip, 'admin', 'ana')).rejects.toBeInstanceOf(NotAllowedError);
+    await expect(revokeAdmin(trip, 'co', 'co')).rejects.toBeInstanceOf(NotAllowedError);
+    const updated = await revokeAdmin(trip, 'admin', 'co');
+    expect(tripRepo.setMemberRole).toHaveBeenCalledWith('open', 'co', 'member');
+    expect(updated.members.co.role).toBe('member');
+  });
+
+  it('lets only an admin replace the invite code (RF-04.12)', async () => {
+    const trip = { ...openTrip, inviteCode: 'ABC123' };
+    await expect(regenerateInviteCode(trip, 'ana')).rejects.toBeInstanceOf(NotAllowedError);
+    const updated = await regenerateInviteCode(trip, 'admin');
+    expect(tripRepo.replaceInviteCode).toHaveBeenCalledWith('open', 'ABC123');
+    expect(updated.inviteCode).toBe('NEW456');
   });
 });

@@ -26,8 +26,11 @@ export function tripPermissions(trip, uid, today = new Date()) {
     canRsvp:           open,
     canShareInvite:    open,
     canEditTripInfo:   open && admin,
+    canRegenerateInvite: open && admin,
     canRemoveMember:   memberUid => manages(memberUid),
     canMakeAdmin:      memberUid => manages(memberUid) && !isAdmin(trip, memberUid),
+    // RN-05 holds by construction: the admin doing this keeps the role, so the trip keeps at least one admin.
+    canRevokeAdmin:    memberUid => manages(memberUid) && isAdmin(trip, memberUid),
     canEditActivity:   activity => open && ownsOrAdmin(activity),
     canDeleteActivity: activity => open && ownsOrAdmin(activity),
     canLeave:          leaveBlockReason(trip, uid, today) === null,

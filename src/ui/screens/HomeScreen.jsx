@@ -90,6 +90,15 @@ export const HomeScreen = ({ navigate = () => {}, currentUser = null, currentTri
             >
               <span style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3 }}>{tripName}</span>
               {canSwitch && <Icon name="chevD" size={18} color={PAL.inkSoft} stroke={2.2}/>}
+              {perms.canEditTripInfo && (
+                <div
+                  onClick={e => { e.stopPropagation(); navigate('trip-info'); }}
+                  title="Editar nombre y destino"
+                  style={{ width: 28, height: 28, borderRadius: 8, background: PAL.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+                >
+                  <Icon name="edit" size={14} color={PAL.blue}/>
+                </div>
+              )}
             </div>
             <div style={{ fontSize: 13, color: PAL.inkSoft, marginTop: 2 }}>{[tripDates, tripDest].filter(Boolean).join(' · ')}</div>
           </div>

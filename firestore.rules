@@ -37,7 +37,15 @@ service cloud.firestore {
 
     // An invite code points to its trip. Codes are looked up one by one and never listed.
     match /invites/{code} {
+      function invitePath(c) { return /databases/$(database)/documents/invites/$(c); }
+
       allow get: if signedIn();
+      // RN-09: an admin removes the old code in the same batch that gives the trip a new one.
+      allow delete: if signedIn()
+        && isAdminOf(get(tripPath(resource.data.tripId)).data)
+        && !isFinished(get(tripPath(resource.data.tripId)).data)
+        && getAfter(tripPath(resource.data.tripId)).data.inviteCode != code
+        && existsAfter(invitePath(getAfter(tripPath(resource.data.tripId)).data.inviteCode));
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['tripId'])
         && isMemberOf(getAfter(tripPath(request.resource.data.tripId)).data)
@@ -49,9 +57,22 @@ service cloud.firestore {
       function memberChanges() { return request.resource.data.members.diff(resource.data.members); }
 
       // RN-07: admins edit the trip data and manage the group, while the trip is open.
+      // RN-05: an admin who stays in the trip keeps the role, so other admins can be demoted
+      // (RF-04.10) without ever leaving the trip with none.
       function adminEdits() {
         return isAdminOf(resource.data) && !isFinished(resource.data)
-          && changed().hasOnly(['name', 'destination', 'startDate', 'endDate', 'memberIds', 'members']);
+          && changed().hasOnly(['name', 'destination', 'startDate', 'endDate', 'memberIds', 'members'])
+          && request.resource.data.name is string && request.resource.data.name.size() > 0
+          && (!(me() in request.resource.data.memberIds) || request.resource.data.members[me()].role == 'admin');
+      }
+      // RF-04.12 / RN-09: a new code needs its invite created and the old one removed in the same batch.
+      function adminReplacesInvite() {
+        let newCode = request.resource.data.inviteCode;
+        return isAdminOf(resource.data) && !isFinished(resource.data)
+          && changed().hasOnly(['inviteCode'])
+          && newCode is string && newCode.size() == 6
+          && getAfter(/databases/$(database)/documents/invites/$(newCode)).data.tripId == tripId
+          && !existsAfter(/databases/$(database)/documents/invites/$(resource.data.inviteCode));
       }
       function memberLeaves() {
         return isMemberOf(resource.data) && !isFinished(resource.data)
@@ -83,7 +104,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() > 0
         && request.resource.data.inviteCode is string && request.resource.data.inviteCode.size() == 6;
 
-      allow update: if signedIn() && (adminEdits() || memberLeaves() || joinsAsMember());
+      allow update: if signedIn() && (adminEdits() || adminReplacesInvite() || memberLeaves() || joinsAsMember());
 
       // The last member leaving deletes the trip.
       allow delete: if signedIn() && resource.data.memberIds == [me()] && !isFinished(resource.data);

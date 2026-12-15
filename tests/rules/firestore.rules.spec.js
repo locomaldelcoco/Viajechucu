@@ -132,7 +132,13 @@ describe('editing a trip', () => {
     await assertFails(updateDoc(doc(db('admin'), 'trips/finished'), { name: 'Otro' }));
   });
 
-  it('nobody rewrites who created the trip or its invite code', async () => {
+  it('an admin edits the name and destination, never leaving the name empty (RF-02.6)', async () => {
+    await assertSucceeds(updateDoc(doc(db('admin'), 'trips/open'), { name: 'Sur', destination: 'Bariloche, Argentina' }));
+    await assertFails(updateDoc(doc(db('admin'), 'trips/open'), { name: '' }));
+    await assertFails(updateDoc(doc(db('ana'), 'trips/open'), { destination: 'Otro' }));
+  });
+
+  it('nobody rewrites who created the trip, nor its invite code on its own', async () => {
     await assertFails(updateDoc(doc(db('admin'), 'trips/open'), { createdBy: 'ana' }));
     await assertFails(updateDoc(doc(db('admin'), 'trips/open'), { inviteCode: 'ZZZ999' }));
   });
@@ -142,6 +148,16 @@ describe('editing a trip', () => {
     await assertSucceeds(updateDoc(doc(db('admin'), 'trips/open'), { 'members.ana.role': 'admin' }));
   });
 
+  it('an admin takes the role from another admin, but never from themselves (RF-04.10, RN-05)', async () => {
+    await env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(), 'trips/open'), { 'members.ana.role': 'admin' }));
+    await assertFails(updateDoc(doc(db('admin'), 'trips/open'), { 'members.admin.role': 'member' }));
+    await assertSucceeds(updateDoc(doc(db('admin'), 'trips/open'), { 'members.ana.role': 'member' }));
+  });
+
+  it('a member cannot take the role from an admin', async () => {
+    await assertFails(updateDoc(doc(db('ana'), 'trips/open'), { 'members.admin.role': 'member' }));
+  });
+
   it('an admin changes the dates and moves activities in one batch, even to finish early', async () => {
     const adminDb = db('admin');
     const batch = writeBatch(adminDb);
@@ -149,6 +165,46 @@ describe('editing a trip', () => {
     batch.update(doc(adminDb, 'trips/ongoing/activities/admins'), { day: '', updatedAt: serverTimestamp() });
     batch.delete(doc(adminDb, 'trips/ongoing/activities/anas'));
     await assertSucceeds(batch.commit());
+  });
+});
+
+describe('replacing the invite code (RF-04.12, RN-09)', () => {
+  const replace = (uid, tripId, { newCode = 'NEW456', oldCode = 'ABC123', removeOld = true } = {}) => {
+    const userDb = db(uid);
+    const batch = writeBatch(userDb);
+    batch.update(doc(userDb, `trips/${tripId}`), { inviteCode: newCode });
+    batch.set(doc(userDb, `invites/${newCode}`), { tripId });
+    if (removeOld) batch.delete(doc(userDb, `invites/${oldCode}`));
+    return batch.commit();
+  };
+
+  it('an admin swaps the code, and the old one stops working', async () => {
+    await assertSucceeds(replace('admin', 'open'));
+    await env.withSecurityRulesDisabled(async ctx => {
+      const old = await getDoc(doc(ctx.firestore(), 'invites/ABC123'));
+      if (old.exists()) throw new Error('the old invite should be gone');
+    });
+  });
+
+  it('cannot keep the old code alive or skip the new invite', async () => {
+    await assertFails(replace('admin', 'open', { removeOld: false }));
+    const adminDb = db('admin');
+    const batch = writeBatch(adminDb);
+    batch.update(doc(adminDb, 'trips/open'), { inviteCode: 'NEW456' });
+    batch.delete(doc(adminDb, 'invites/ABC123'));
+    await assertFails(batch.commit());
+  });
+
+  it('a member cannot replace it, nor anyone on a finished trip', async () => {
+    await assertFails(replace('ana', 'open'));
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'invites/FIN123'), { tripId: 'finished' }));
+    await env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(), 'trips/finished'), { inviteCode: 'FIN123' }));
+    await assertFails(replace('admin', 'finished', { oldCode: 'FIN123' }));
+  });
+
+  it('works for an older trip whose code was never indexed', async () => {
+    await env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(), 'trips/ongoing'), { inviteCode: 'OLD123' }));
+    await assertSucceeds(replace('admin', 'ongoing', { oldCode: 'OLD123', removeOld: false }));
   });
 });
 

@@ -45,7 +45,7 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-02.3 | El sistema debe generar un código de invitación único de 6 caracteres por viaje. | Sistema | ✅ |
 | RF-02.4 | El sistema debe sugerir destinos mientras el usuario escribe (autocompletado). | Viajero | ✅ |
 | RF-02.5 | El sistema debe permitir al administrador cambiar las fechas de un viaje no finalizado, o quitarlas si todavía no empezó (RN-13 a RN-17). | Administrador | ✅ |
-| RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | 🆕 · Importante |
+| RF-02.6 | El sistema debe permitir modificar el nombre y el destino de un viaje no finalizado. | Administrador | ✅ |
 | RF-02.7 | El sistema debe mostrar el destino del viaje en un mapa. | Miembro | ✅ |
 
 ## RF-03 · Varios viajes e historial
@@ -72,9 +72,9 @@ Cada actor de la lista hereda los permisos del anterior (Administrador ⊂ Miemb
 | RF-04.7 | El sistema debe permitir a un administrador expulsar a un miembro. | Administrador | ✅ |
 | RF-04.8 | El sistema debe permitir que un viaje tenga más de un administrador. | Sistema | ✅ |
 | RF-04.9 | El sistema debe permitir a un administrador nombrar administrador a otro miembro. | Administrador | ✅ |
-| RF-04.10 | El sistema debe permitir a un administrador quitarle el rol a otro administrador. | Administrador | 🆕 · Importante |
+| RF-04.10 | El sistema debe permitir a un administrador quitarle el rol a otro administrador. | Administrador | ✅ |
 | RF-04.11 | Si el último administrador sale, el sistema debe asignar el rol automáticamente (ver RN-06). | Sistema | ✅ |
-| RF-04.12 | El sistema debe permitir a un administrador regenerar el código de invitación. | Administrador | 🆕 · Importante |
+| RF-04.12 | El sistema debe permitir a un administrador regenerar el código de invitación. | Administrador | ✅ |
 | RF-04.13 | El sistema debe permitir unirse a un viaje abriendo un link de invitación. Si la persona no inició sesión, primero debe autenticarse. | Viajero | ✅ |
 
 ## RF-05 · Permisos del grupo
@@ -162,9 +162,9 @@ Inspirados en la configuración de grupos de WhatsApp. Los configura un administ
 
 | Estado | Cantidad |
 |---|---|
-| ✅ Implementado | 43 |
+| ✅ Implementado | 46 |
 | 🟡 Parcial | 1 |
-| 🆕 A implementar | 6 |
+| 🆕 A implementar | 3 |
 | ❌ Descartado | 1 |
 | **Total** | **51** |
 

@@ -72,6 +72,39 @@ describe('canMakeAdmin', () => {
   });
 });
 
+describe('canRevokeAdmin (RF-04.10)', () => {
+  const t = trip('planned', { admin: { role: 'admin' }, ana: { role: 'member' }, co: { role: 'admin' } });
+
+  it('lets an admin take the role from another admin', () => {
+    expect(tripPermissions(t, 'admin', today).canRevokeAdmin('co')).toBe(true);
+  });
+
+  it('does not apply to plain members, oneself or strangers', () => {
+    const p = tripPermissions(t, 'admin', today);
+    expect(p.canRevokeAdmin('ana')).toBe(false);
+    expect(p.canRevokeAdmin('admin')).toBe(false);
+    expect(p.canRevokeAdmin('stranger')).toBe(false);
+  });
+
+  it('never leaves the trip without an admin (RN-05)', () => {
+    const solo = trip('planned', { admin: { role: 'admin' }, ana: { role: 'member' } });
+    expect(tripPermissions(solo, 'admin', today).canRevokeAdmin('admin')).toBe(false);
+  });
+
+  it('does not let a member revoke anyone, nor anyone on a finished trip', () => {
+    expect(tripPermissions(t, 'ana', today).canRevokeAdmin('co')).toBe(false);
+    expect(tripPermissions(trip('finished', t.members), 'admin', today).canRevokeAdmin('co')).toBe(false);
+  });
+});
+
+describe('canRegenerateInvite (RF-04.12)', () => {
+  it('is only for admins of an open trip', () => {
+    expect(tripPermissions(trip('ongoing'), 'admin', today).canRegenerateInvite).toBe(true);
+    expect(tripPermissions(trip('ongoing'), 'ana', today).canRegenerateInvite).toBe(false);
+    expect(tripPermissions(trip('finished'), 'admin', today).canRegenerateInvite).toBe(false);
+  });
+});
+
 describe('tripPermissions on a finished trip (RN-04)', () => {
   it('is read-only, even for the admin', () => {
     for (const uid of ['admin', 'ana']) {

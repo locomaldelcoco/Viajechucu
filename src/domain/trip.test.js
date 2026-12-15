@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tripStatus, pickCurrentTrip, groupTripsByStatus, isAdmin, memberCount, nextAdminAfterLeave } from './trip';
+import { tripStatus, pickCurrentTrip, groupTripsByStatus, isAdmin, memberCount, nextAdminAfterLeave, normalizeTripInfo } from './trip';
 import { getTripDays, validateTripDates } from './tripDates';
 
 const today = new Date(2027, 0, 12); // 12 ene 2027
@@ -161,5 +161,20 @@ describe('getTripDays', () => {
 
   it('returns no days for an undated trip', () => {
     expect(getTripDays('', '')).toEqual([]);
+  });
+});
+
+describe('normalizeTripInfo (RF-02.6)', () => {
+  it('requires a name', () => {
+    expect(normalizeTripInfo({ name: '   ', destination: 'Salta' })).toEqual({ error: 'Ponele un nombre al viaje.' });
+  });
+
+  it('trims both fields', () => {
+    expect(normalizeTripInfo({ name: ' Norte ', destination: ' Salta, Argentina ' }))
+      .toEqual({ name: 'Norte', destination: 'Salta, Argentina' });
+  });
+
+  it('uses the name as destination when the destination is left empty', () => {
+    expect(normalizeTripInfo({ name: 'Norte', destination: '' })).toEqual({ name: 'Norte', destination: 'Norte' });
   });
 });

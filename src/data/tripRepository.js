@@ -101,6 +101,27 @@ export async function removeTripMember(tripId, memberId, newAdminId = null) {
   });
 }
 
+export async function updateTripInfo(tripId, { name, destination }) {
+  await trips().doc(tripId).update({ name, destination });
+}
+
+// RN-09: the trip, its new invite and the removal of the old one go in one batch, so the old code
+// stops working at the same moment the new one starts. Returns the new code.
+export async function replaceInviteCode(tripId, oldCode) {
+  let code = generateInviteCode();
+  for (let tries = 1; (await invites().doc(code).get()).exists; tries++) {
+    if (tries >= 5) throw new Error('No se pudo generar un código nuevo. Intentá de nuevo.');
+    code = generateInviteCode();
+  }
+  const batch = FB_DB.batch();
+  batch.update(trips().doc(tripId), { inviteCode: code });
+  batch.set(invites().doc(code), { tripId });
+  // Trips older than invites/{code} may have no entry for their old code.
+  if (oldCode && (await invites().doc(oldCode).get()).exists) batch.delete(invites().doc(oldCode));
+  await batch.commit();
+  return code;
+}
+
 export async function setMemberRole(tripId, memberId, role) {
   await trips().doc(tripId).update({ [`members.${memberId}.role`]: role });
 }

@@ -1,4 +1,9 @@
+import { ORIGINAL_THEME, themeVar } from '../theme';
+
+const themeVariables = Object.entries(ORIGINAL_THEME).map(([token, value]) => `${themeVar(token)}: ${value};`).join(' ');
+
 const CSS = `
+  :root { ${themeVariables} }
   html, body, #root { height: 100%; }
 
   .app-screen {
@@ -25,7 +30,7 @@ const CSS = `
   }
 
   input, textarea { transition: border-color 0.15s, box-shadow 0.15s; }
-  input:focus, textarea:focus { outline: none; border-color: #1565C0 !important; box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
+  input:focus, textarea:focus { outline: none; border-color: var(${themeVar('primary')}) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(${themeVar('primary')}) 12%, transparent); }
 `;
 
 export const GlobalStyles = () => <style>{CSS}</style>;

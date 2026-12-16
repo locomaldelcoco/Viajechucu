@@ -3,8 +3,12 @@ import { groupTripsByStatus } from '../../domain/trip';
 import { Icon } from './Icon';
 import { formatTripRange, TRIP_STATUS_LABEL } from '../format';
 import { PAL } from '../theme';
+import { tripTheme } from '../../domain/tripTheme';
+import { themeById } from '../themes';
 
-const STATUS_DOT = { ongoing: PAL.green, planned: PAL.blue, finished: PAL.inkSoft };
+const tripFlag = trip => (tripTheme(trip) === 'original' ? '' : `${themeById(tripTheme(trip)).flag} `);
+
+const STATUS_DOT = { ongoing: PAL.green, planned: PAL.primary, finished: PAL.inkSoft };
 
 export const TripSwitcherSheet = ({ trips, currentTripId, onSelect, onSeeAll, onClose }) => {
   const groups = groupTripsByStatus(trips);
@@ -33,25 +37,25 @@ export const TripSwitcherSheet = ({ trips, currentTripId, onSelect, onSeeAll, on
             return (
               <div key={trip.id} onClick={() => select(trip.id)} style={{
                 display:'flex', alignItems:'center', gap:12, padding:'12px 10px', borderRadius:14, cursor:'pointer',
-                background: isCurrent ? PAL.blueSoft : 'transparent',
+                background: isCurrent ? PAL.primarySoft : 'transparent',
                 opacity: selecting && selecting !== trip.id ? 0.5 : 1,
               }}>
                 <div style={{ width:10, height:10, borderRadius:'50%', background:STATUS_DOT[status], flexShrink:0 }}/>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontSize:15, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{trip.name}</div>
+                  <div style={{ fontSize:15, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{tripFlag(trip)}{trip.name}</div>
                   <div style={{ fontSize:12, color:PAL.inkSoft, marginTop:2 }}>
                     {[TRIP_STATUS_LABEL[status], formatTripRange(trip.startDate, trip.endDate)].filter(Boolean).join(' · ')}
                   </div>
                 </div>
                 {isCurrent
-                  ? <Icon name="check" size={18} color={PAL.blue} stroke={2.4}/>
+                  ? <Icon name="check" size={18} color={PAL.primary} stroke={2.4}/>
                   : selecting === trip.id && <span style={{ fontSize:12, color:PAL.inkSoft }}>Abriendo…</span>}
               </div>
             );
           })}
         </div>
 
-        <div onClick={onSeeAll} style={{ margin:'10px 20px 22px', padding:'13px', borderRadius:14, border:`1px solid ${PAL.line}`, textAlign:'center', fontSize:14, fontWeight:700, color:PAL.blueDeep, cursor:'pointer' }}>
+        <div onClick={onSeeAll} style={{ margin:'10px 20px 22px', padding:'13px', borderRadius:14, border:`1px solid ${PAL.line}`, textAlign:'center', fontSize:14, fontWeight:700, color:PAL.primaryDeep, cursor:'pointer' }}>
           Ver todos mis viajes
         </div>
       </div>

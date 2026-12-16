@@ -7,6 +7,7 @@ vi.mock('../data/tripRepository', () => ({
   applyTripDateChange: vi.fn(),
   removeTripMember: vi.fn(),
   setMemberRole: vi.fn(),
+  updateTripTheme: vi.fn(),
   deleteTrip: vi.fn(),
   updateTripInfo: vi.fn(),
   replaceInviteCode: vi.fn(async () => 'NEW456'),
@@ -40,6 +41,7 @@ import { makeAdmin } from './makeAdmin';
 import { revokeAdmin } from './revokeAdmin';
 import { editTripInfo } from './editTripInfo';
 import { regenerateInviteCode } from './regenerateInviteCode';
+import { setTripTheme } from './setTripTheme';
 import { NotAllowedError } from './guard';
 
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -108,6 +110,7 @@ describe('finished trips are read-only (RN-04)', () => {
     ['revoke admin', () => revokeAdmin({ ...finishedTrip, members: { ...members, ana: { role: 'admin' } } }, 'admin', 'ana'), tripRepo.setMemberRole],
     ['edit info', () => editTripInfo(finishedTrip, 'admin', { name: 'Otro' }), tripRepo.updateTripInfo],
     ['new invite code', () => regenerateInviteCode(finishedTrip, 'admin'),  tripRepo.replaceInviteCode],
+    ['theme',     () => setTripTheme(finishedTrip, 'admin', 'brasil'),        tripRepo.updateTripTheme],
   ])('blocks %s', async (_, action, write) => {
     await expect(action()).rejects.toBeInstanceOf(NotAllowedError);
     expect(write).not.toHaveBeenCalled();
@@ -230,5 +233,12 @@ describe('on an open trip', () => {
     const updated = await regenerateInviteCode(trip, 'admin');
     expect(tripRepo.replaceInviteCode).toHaveBeenCalledWith('open', 'ABC123');
     expect(updated.inviteCode).toBe('NEW456');
+  });
+
+  it('lets only the admin pick the trip theme, and only an existing one', async () => {
+    await expect(setTripTheme(openTrip, 'ana', 'brasil')).rejects.toBeInstanceOf(NotAllowedError);
+    await expect(setTripTheme(openTrip, 'admin', 'narnia')).rejects.toThrow(/no existe/);
+    await expect(setTripTheme(openTrip, 'admin', 'brasil')).resolves.toMatchObject({ theme: 'brasil' });
+    expect(tripRepo.updateTripTheme).toHaveBeenCalledTimes(1);
   });
 });

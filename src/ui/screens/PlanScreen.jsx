@@ -10,8 +10,9 @@ import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { ReadOnlyBanner } from '../components/ReadOnlyBanner';
 import { Tap } from '../components/Tap';
+import { activityColors } from '../activityTypes';
 import { dayLabel, dayNum } from '../format';
-import { PAL } from '../theme';
+import { PAL, alpha, PEOPLE_COLORS } from '../theme';
 
 export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUser = null }) => {
   const tripDays = getTripDays(currentTrip?.startDate, currentTrip?.endDate);
@@ -24,7 +25,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
   const tripPeople = Object.values(currentTrip?.members || {}).map((m, i) => ({
     name: m.name, photoURL: m.photoURL || null,
     initial: m.name.charAt(0).toUpperCase(),
-    color: ['#FF6B35','#1FA2D8','#F4B941','#2E9E6A'][i % 4],
+    color: PEOPLE_COLORS[i % PEOPLE_COLORS.length],
   }));
 
   React.useEffect(() => {
@@ -82,7 +83,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
         </div>
         {perms.canEditTripInfo && tripDays.length > 0 && (
           <div onClick={() => navigate('trip-dates')} title="Editar fechas" style={{ width:40, height:40, borderRadius:12, background:PAL.white, border:`1px solid ${PAL.line}`, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-            <Icon name="calendar" size={18} color={PAL.blue}/>
+            <Icon name="calendar" size={18} color={PAL.primary}/>
           </div>
         )}
         <AvatarStack people={tripPeople} size={26} bg={PAL.bg}/>
@@ -94,7 +95,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
           ? <div style={{ fontSize:13, color:PAL.inkSoft, padding:'10px 0', display:'flex', alignItems:'center', gap:10 }}>
               <span>Sin fechas asignadas.</span>
               {perms.canEditTripInfo && (
-                <span onClick={() => navigate('trip-dates')} style={{ color:PAL.blue, fontWeight:700, cursor:'pointer', textDecoration:'underline' }}>Agregar fechas</span>
+                <span onClick={() => navigate('trip-dates')} style={{ color:PAL.primary, fontWeight:700, cursor:'pointer', textDecoration:'underline' }}>Agregar fechas</span>
               )}
             </div>
           : tripDays.map(d => {
@@ -102,8 +103,8 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
               return (
                 <div key={d} onClick={() => setActiveDay(d)} style={{
                   flexShrink:0, width:52, padding:'10px 0', borderRadius:14, textAlign:'center',
-                  background: a ? PAL.blue : PAL.white, color: a ? '#fff' : PAL.ink,
-                  border:`1px solid ${a ? PAL.blue : PAL.line}`,
+                  background: a ? PAL.primary : PAL.white, color: a ? '#fff' : PAL.ink,
+                  border:`1px solid ${a ? PAL.primary : PAL.line}`,
                   cursor:'pointer', transition:'background 0.15s',
                 }}>
                   <div style={{ fontSize:10, fontWeight:600, opacity: a ? 0.7 : 0.55, textTransform:'uppercase' }}>{dayLabel(d)}</div>
@@ -141,13 +142,13 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}>
-                    <div style={{ width:22, height:22, borderRadius:7, background:e.color || PAL.blue, display:'flex', alignItems:'center', justifyContent:'center' }}>
+                    <div style={{ width:22, height:22, borderRadius:7, background:activityColors(e.icon).color, display:'flex', alignItems:'center', justifyContent:'center' }}>
                       <Icon name={e.icon || 'star'} size={13} color="#fff" stroke={2.2}/>
                     </div>
                     <span style={{ fontSize:14.5, fontWeight:700 }}>{e.title}</span>
                   </div>
                   {e.place && <div style={{ fontSize:12, color:PAL.inkSoft, marginBottom:6 }}>{e.place}</div>}
-                  {e.cost && <div style={{ marginBottom:6 }}><span style={{ fontSize:11, fontWeight:700, color:PAL.orangeInk }}>{e.cost}</span></div>}
+                  {e.cost && <div style={{ marginBottom:6 }}><span style={{ fontSize:11, fontWeight:700, color:PAL.accentInk }}>{e.cost}</span></div>}
                   <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                     <Avatar p={propObj} size={20}/>
                     <span style={{ fontSize:11, color:PAL.inkSoft }}>Propuso <b style={{ color:PAL.ink }}>{e.proposer?.name?.split(' ')[0] || 'Alguien'}</b></span>
@@ -167,7 +168,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
                 )}
               </div>
               {deleting === e.id && (
-                <div style={{ background:'#FBE5E5', borderRadius:'0 0 16px 16px', padding:'10px 14px', display:'flex', alignItems:'center', gap:8, marginTop:-4 }}>
+                <div style={{ background:PAL.redSoft, borderRadius:'0 0 16px 16px', padding:'10px 14px', display:'flex', alignItems:'center', gap:8, marginTop:-4 }}>
                   <span style={{ flex:1, fontSize:12, color:PAL.red, fontWeight:600 }}>¿Eliminar "{e.title}"?</span>
                   <div onClick={() => handleDelete(e.id)} style={{ padding:'5px 12px', borderRadius:8, background:PAL.red, color:'#fff', fontSize:12, fontWeight:700, cursor:'pointer' }}>Sí</div>
                   <div onClick={() => setDeleting(null)} style={{ padding:'5px 12px', borderRadius:8, background:PAL.bg, border:`1px solid ${PAL.line}`, fontSize:12, fontWeight:700, cursor:'pointer' }}>No</div>
@@ -194,7 +195,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
                     </div>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:2 }}>
-                        <div style={{ width:22, height:22, borderRadius:6, background: e.color || PAL.blue, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                        <div style={{ width:22, height:22, borderRadius:6, background: activityColors(e.icon).color, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                           <Icon name={e.icon || 'star'} size={12} color="#fff" stroke={2}/>
                         </div>
                         <span style={{ fontSize:14, fontWeight:700, flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e.title}</span>
@@ -220,7 +221,7 @@ export const PlanScreen = ({ navigate = () => {}, currentTrip = null, currentUse
       {/* Floating add */}
       <div style={{ padding:'0 20px 14px' }}>
         {!perms.canPropose ? <ReadOnlyBanner/> : <Tap>
-          <div onClick={() => navigate('type-pick')} style={{ background:PAL.orange, color:'#fff', borderRadius:16, padding:'14px', textAlign:'center', fontWeight:700, fontSize:15, boxShadow:'0 10px 24px -6px rgba(255,107,53,0.55)', display:'flex', alignItems:'center', justifyContent:'center', gap:8, cursor:'pointer' }}>
+          <div onClick={() => navigate('type-pick')} style={{ background:PAL.accent, color:'#fff', borderRadius:16, padding:'14px', textAlign:'center', fontWeight:700, fontSize:15, boxShadow:`0 10px 24px -6px ${alpha(PAL.accent, 55)}`, display:'flex', alignItems:'center', justifyContent:'center', gap:8, cursor:'pointer' }}>
             <Icon name="plus" size={18} color="#fff" stroke={2.4}/>
             Proponer actividad
           </div>

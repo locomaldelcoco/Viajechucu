@@ -59,9 +59,15 @@ service cloud.firestore {
       // RN-07: admins edit the trip data and manage the group, while the trip is open.
       // RN-05: an admin who stays in the trip keeps the role, so other admins can be demoted
       // (RF-04.10) without ever leaving the trip with none.
+      // Mirrors THEME_IDS in src/domain/tripTheme.js.
+      function validTheme() {
+        return !('theme' in request.resource.data)
+          || request.resource.data.theme in ['original', 'argentina', 'brasil', 'mexico', 'japon', 'italia'];
+      }
       function adminEdits() {
         return isAdminOf(resource.data) && !isFinished(resource.data)
-          && changed().hasOnly(['name', 'destination', 'startDate', 'endDate', 'memberIds', 'members'])
+          && changed().hasOnly(['name', 'destination', 'startDate', 'endDate', 'memberIds', 'members', 'theme'])
+          && validTheme()
           && request.resource.data.name is string && request.resource.data.name.size() > 0
           && (!(me() in request.resource.data.memberIds) || request.resource.data.members[me()].role == 'admin');
       }

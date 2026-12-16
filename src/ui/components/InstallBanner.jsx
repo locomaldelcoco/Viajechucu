@@ -27,8 +27,8 @@ export const InstallBanner = ({ style = {} }) => {
   };
 
   return (
-    <div style={{ background: PAL.blueSoft, borderRadius: 14, padding: '12px 14px', border: `1px solid ${PAL.line}`, display: 'flex', alignItems: 'center', gap: 10, ...style }}>
-      <div style={{ width: 36, height: 36, borderRadius: 10, background: PAL.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+    <div style={{ background: PAL.primarySoft, borderRadius: 14, padding: '12px 14px', border: `1px solid ${PAL.line}`, display: 'flex', alignItems: 'center', gap: 10, ...style }}>
+      <div style={{ width: 36, height: 36, borderRadius: 10, background: PAL.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="plus" size={18} color="#fff"/>
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -40,7 +40,7 @@ export const InstallBanner = ({ style = {} }) => {
       {isIos ? (
         <div onClick={() => setDismissed(true)} style={{ fontSize: 16, color: PAL.inkSoft, cursor: 'pointer', padding: '4px 6px', flexShrink: 0 }}>✕</div>
       ) : (
-        <div onClick={handleInstall} style={{ background: PAL.blue, color: '#fff', borderRadius: 8, padding: '7px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+        <div onClick={handleInstall} style={{ background: PAL.primary, color: '#fff', borderRadius: 8, padding: '7px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
           Instalar
         </div>
       )}

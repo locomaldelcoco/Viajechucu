@@ -9,7 +9,8 @@ import { Icon } from '../components/Icon';
 import { AppScreen } from '../components/AppScreen';
 import { Tap } from '../components/Tap';
 import { dayLabel, dayNum } from '../format';
-import { PAL } from '../theme';
+import { PAL, PEOPLE_COLORS } from '../theme';
+import { activityColors } from '../activityTypes';
 
 export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, currentTrip = null, currentUser = null }) => {
   const [rsvp, setRsvp]               = React.useState(activity.rsvp?.[currentUser?.uid] || null);
@@ -30,12 +31,11 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
   };
 
   // Voters: match vote UIDs to trip member data for avatars
-  const COLORS = ['#FF6B35','#1FA2D8','#F4B941','#2E9E6A'];
   const voters = Object.keys(localVotes).map((uid, i) => {
     const m = currentTrip?.members?.[uid];
     return m
-      ? { name: m.name, photoURL: m.photoURL || null, initial: m.name[0].toUpperCase(), color: COLORS[i % 4] }
-      : { name: 'Viajero', photoURL: null, initial: '?', color: COLORS[i % 4] };
+      ? { name: m.name, photoURL: m.photoURL || null, initial: m.name[0].toUpperCase(), color: PEOPLE_COLORS[i % PEOPLE_COLORS.length] }
+      : { name: 'Viajero', photoURL: null, initial: '?', color: PEOPLE_COLORS[i % PEOPLE_COLORS.length] };
   });
 
   const handleVote = async () => {
@@ -65,7 +65,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
   const rsvpOpts = [
     { k:'going',    label:'Voy',     icon:'check',    activeColor:PAL.green,  activeBg:PAL.greenSoft },
     { k:'maybe',    label:'Tal vez', icon:'question', activeColor:PAL.yellow, activeBg:PAL.yellowSoft },
-    { k:'notgoing', label:'No voy',  icon:'cross',    activeColor:PAL.red,    activeBg:'#FBE5E5' },
+    { k:'notgoing', label:'No voy',  icon:'cross',    activeColor:PAL.red,    activeBg:PAL.redSoft },
   ];
 
   if (!activity.title) return (
@@ -76,7 +76,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
     </AppScreen>
   );
 
-  const headerColor = activity.color || PAL.blue;
+  const headerColor = activityColors(activity.icon).color;
 
   return (
     <AppScreen bg={PAL.bg}>
@@ -171,14 +171,14 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
           <div style={{ fontSize:10, color:PAL.inkSoft, fontWeight:700, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>Interés del grupo</div>
           <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom: voters.length > 0 ? 12 : 0 }}>
             <div style={{ flex:1, height:8, borderRadius:4, background:PAL.line, overflow:'hidden' }}>
-              <div style={{ height:'100%', width:`${memberCount > 0 ? (voteCount/memberCount)*100 : 0}%`, background:myVote ? PAL.red : PAL.orange, borderRadius:4, transition:'width 0.3s' }}/>
+              <div style={{ height:'100%', width:`${memberCount > 0 ? (voteCount/memberCount)*100 : 0}%`, background:myVote ? PAL.red : PAL.accent, borderRadius:4, transition:'width 0.3s' }}/>
             </div>
             <span style={{ fontSize:13, fontWeight:700, color: myVote ? PAL.red : PAL.ink, minWidth:32 }}>{voteCount}/{memberCount}</span>
             {perms.canVote && (
               <Tap>
-                <div onClick={handleVote} style={{ display:'flex', alignItems:'center', gap:6, background: myVote ? '#FBE5E5' : PAL.orangeSoft, padding:'8px 14px', borderRadius:10, cursor:'pointer' }}>
-                  <Icon name="heart" size={17} color={myVote ? PAL.red : PAL.orange} stroke={myVote ? 2.5 : 1.8}/>
-                  <span style={{ fontSize:13, fontWeight:700, color: myVote ? PAL.red : PAL.orangeInk }}>{myVote ? 'Votado' : 'Votar'}</span>
+                <div onClick={handleVote} style={{ display:'flex', alignItems:'center', gap:6, background: myVote ? PAL.redSoft : PAL.accentSoft, padding:'8px 14px', borderRadius:10, cursor:'pointer' }}>
+                  <Icon name="heart" size={17} color={myVote ? PAL.red : PAL.accent} stroke={myVote ? 2.5 : 1.8}/>
+                  <span style={{ fontSize:13, fontWeight:700, color: myVote ? PAL.red : PAL.accentInk }}>{myVote ? 'Votado' : 'Votar'}</span>
                 </div>
               </Tap>
             )}
@@ -187,7 +187,7 @@ export const ActivityDetailScreen = ({ navigate = () => {}, activity = {}, curre
             <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {voters.map((v, i) => (
                 <div key={i} style={{ display:'flex', alignItems:'center', gap:5 }}>
-                  <Avatar p={v} size={26} ring ringColor={PAL.orangeSoft}/>
+                  <Avatar p={v} size={26} ring ringColor={PAL.accentSoft}/>
                   <span style={{ fontSize:11, color:PAL.inkSoft }}>{v.name.split(' ')[0]}</span>
                 </div>
               ))}
